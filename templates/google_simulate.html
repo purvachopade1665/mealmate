@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in - Google Accounts</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Roboto', sans-serif;
+      background-color: #f0f4f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      color: #1f1f1f;
+    }
+    .container {
+      background: #ffffff;
+      width: 100%;
+      max-width: 450px;
+      padding: 40px;
+      border-radius: 28px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      transition: all 0.3s ease;
+    }
+    @media (max-width: 500px) {
+      body { background-color: #ffffff; }
+      .container { box-shadow: none; padding: 24px; border-radius: 0; }
+    }
+    .dev-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: #e8f0fe;
+      color: #1a73e8;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid #d2e3fc;
+    }
+    .logo-container {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    .logo-container svg {
+      width: 48px;
+      height: 48px;
+    }
+    h1 {
+      font-size: 24px;
+      font-weight: 400;
+      text-align: center;
+      margin-bottom: 8px;
+      color: #1f1f1f;
+    }
+    .subtitle {
+      font-size: 16px;
+      color: #444746;
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .subtitle span {
+      font-weight: 500;
+      color: #1f1f1f;
+    }
+    .account-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      background-color: #e3e3e3;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 24px;
+      border: 1px solid #e3e3e3;
+    }
+    .account-item {
+      display: flex;
+      align-items: center;
+      padding: 16px;
+      background-color: #ffffff;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      text-decoration: none;
+      color: inherit;
+      border: none;
+      width: 100%;
+      text-align: left;
+    }
+    .account-item:hover {
+      background-color: #f7f9fc;
+    }
+    .account-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background-color: #1a73e8;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 500;
+      margin-right: 12px;
+    }
+    .account-avatar.admin {
+      background-color: #c5221f;
+    }
+    .account-avatar.other {
+      background-color: #5f6368;
+    }
+    .account-details {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .account-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: #1f1f1f;
+    }
+    .account-email {
+      font-size: 12px;
+      color: #5f6368;
+      margin-top: 2px;
+    }
+    .divider {
+      display: flex;
+      align-items: center;
+      color: #747775;
+      font-size: 12px;
+      margin-bottom: 24px;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background-color: #e3e3e3;
+    }
+    .divider span {
+      padding: 0 12px;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .input-field {
+      width: 100%;
+      padding: 16px;
+      border: 1px solid #747775;
+      border-radius: 4px;
+      font-size: 16px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-field:focus {
+      border-color: #1a73e8;
+      border-width: 2px;
+      padding: 15px 16px; /* Adjust padding to keep height same with thicker border */
+    }
+    .btn-container {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 16px;
+    }
+    .btn-submit {
+      background-color: #1a73e8;
+      color: #ffffff;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 100px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s, box-shadow 0.2s;
+    }
+    .btn-submit:hover {
+      background-color: #1557b0;
+      box-shadow: 0 1px 2px rgba(60,64,67,0.3), 0 1px 3px 1px rgba(60,64,67,0.15);
+    }
+    .btn-submit:active {
+      background-color: #1b66ca;
+    }
+    .footer-links {
+      display: flex;
+      justify-content: space-between;
+      margin-top: auto;
+      padding-top: 40px;
+      font-size: 12px;
+      color: #747775;
+    }
+    .footer-links a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .footer-links a:hover {
+      color: #1f1f1f;
+    }
+    .hidden {
+      display: none !important;
+    }
+    /* Simple Animation */
+    .fade-in {
+      animation: fadeIn 0.3s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="dev-badge">
+      <i class="fa-solid fa-code"></i> Developer Mode
+    </div>
+
+    <div class="logo-container">
+      <svg viewBox="0 0 24 24">
+        <path fill="#EA4335" d="M12 5.04c1.67 0 3.2.58 4.38 1.69l3.27-3.27C17.67 1.48 15.02 1 12 1 7.35 1 3.39 3.65 1.5 7.5l3.86 3C6.27 7.74 8.89 5.04 12 5.04z"/>
+        <path fill="#4285F4" d="M23 12.25c0-.82-.07-1.6-.2-2.35H12v4.45h6.18c-.27 1.41-1.07 2.61-2.27 3.41l3.5 2.72c2.05-1.89 3.59-4.68 3.59-8.23z"/>
+        <path fill="#FBBC05" d="M5.36 14.5c-.24-.72-.38-1.49-.38-2.3s.14-1.58.38-2.3L1.5 6.9C.54 8.82 0 10.97 0 13.2s.54 4.38 1.5 6.3l3.86-3z"/>
+        <path fill="#34A853" d="M12 23c3.24 0 5.97-1.07 7.96-2.91l-3.5-2.72c-.97.65-2.23 1.04-4.46 1.04-3.11 0-5.73-2.7-6.64-5.46L1.5 16.3C3.39 20.15 7.35 23 12 23z"/>
+      </svg>
+    </div>
+
+    <!-- Account Selection Screen -->
+    <div id="screen-choose" class="fade-in">
+      <h1>Choose an account</h1>
+      <div class="subtitle">to continue to <span>Mealmate</span></div>
+
+      <div class="account-list">
+        {% for u in users %}
+        <form action="{{ url_for('google_callback') }}" method="POST" style="display: block;">
+          <input type="hidden" name="email" value="{{ u.email }}">
+          <input type="hidden" name="name" value="{{ u.name }}">
+          <button type="submit" class="account-item">
+            <div class="account-avatar {% if u.role == 'admin' %}admin{% endif %}">
+              {{ u.name[0].upper() }}
+            </div>
+            <div class="account-details">
+              <div class="account-name">{{ u.name }}</div>
+              <div class="account-email">{{ u.email }}</div>
+            </div>
+          </button>
+        </form>
+        {% endfor %}
+
+        <button type="button" id="btn-use-other" class="account-item">
+          <div class="account-avatar other">
+            <i class="fa-solid fa-user-plus" style="font-size: 14px;"></i>
+          </div>
+          <div class="account-details">
+            <div class="account-name" style="color: #1a73e8;">Use another account</div>
+            <div class="account-email">Sign in with a different Google account</div>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Manual Entry Screen -->
+    <div id="screen-form" class="hidden fade-in">
+      <h1>Sign in</h1>
+      <div class="subtitle">with your Google Account</div>
+
+      <form action="{{ url_for('google_callback') }}" method="POST">
+        <div class="form-group">
+          <input type="email" name="email" id="input-email" class="input-field" placeholder="Email (e.g. user@gmail.com)" required>
+        </div>
+        <div class="form-group">
+          <input type="text" name="name" id="input-name" class="input-field" placeholder="Full Name" required>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 24px;">
+          <button type="button" id="btn-back" style="background: none; border: none; color: #1a73e8; font-weight: 500; cursor: pointer; font-size: 14px;">Back</button>
+          <button type="submit" class="btn-submit">Sign In</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="footer-links">
+      <a href="#" onclick="alert('This is a local developer simulation.')">English (United States)</a>
+      <div style="display: flex; gap: 16px;">
+        <a href="#">Help</a>
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const chooseScreen = document.getElementById('screen-choose');
+    const formScreen = document.getElementById('screen-form');
+    const btnUseOther = document.getElementById('btn-use-other');
+    const btnBack = document.getElementById('btn-back');
+
+    btnUseOther.addEventListener('click', () => {
+      chooseScreen.classList.add('hidden');
+      formScreen.classList.remove('hidden');
+      document.getElementById('input-email').focus();
+    });
+
+    btnBack.addEventListener('click', () => {
+      formScreen.classList.add('hidden');
+      chooseScreen.classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>

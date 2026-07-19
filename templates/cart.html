@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+{% block title %}Your Cart{% endblock %}
+{% block content %}
+
+<h1 style="font-family:var(--font-head);font-size:24px;font-weight:800;color:var(--dark2);margin-bottom:8px;display:flex;align-items:center;gap:10px;">
+  <i class="fa-solid fa-bag-shopping" style="color:var(--red);"></i> Your Cart
+  {% if session.get('college') %}
+  <span style="font-size:13px;font-weight:600;color:var(--muted);background:var(--light);padding:5px 14px;border-radius:var(--radius-full);border:1px solid var(--border);">
+    <i class="fa-solid fa-location-dot" style="color:var(--red);"></i> Delivering to {{ session.get('college') }} Campus
+  </span>
+  {% endif %}
+</h1>
+<p style="color:var(--muted);font-size:14px;margin-bottom:28px;">Review your items and complete your campus food order</p>
+
+{% if cart %}
+<div class="cart-page-layout">
+  <!-- Cart Items -->
+  <div>
+    <div class="cart-section-card" style="margin-bottom:20px;">
+      <div class="cart-section-head">
+        <h3>🛒 Order Items ({{ cart|length }} item{{ 's' if cart|length > 1 else '' }})</h3>
+        <a href="{{ url_for('menu') }}" style="font-size:13px;font-weight:700;color:var(--brand);">+ Add More</a>
+      </div>
+      <table class="cart-table">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Qty</th>
+            <th>Price</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for food_id, item in cart.items() %}
+          <tr>
+            <td>
+              <div class="ci-product">
+                <img src="{{ item.image }}" class="ci-img" alt="{{ item.name }}" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=100&auto=format&fit=crop&q=60'">
+                <div>
+                  <div class="ci-name">{{ item.name }}</div>
+                  <div class="ci-cat">₹{{ "%.2f"|format(item.price) }} per unit</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="qty-control">
+                <form action="{{ url_for('update_cart_quantity') }}" method="POST" style="display:contents;">
+                  <input type="hidden" name="food_id" value="{{ food_id }}">
+                  <input type="hidden" name="action" value="decrease">
+                  <button class="qty-btn" type="submit">−</button>
+                </form>
+                <div class="qty-val">{{ item.quantity }}</div>
+                <form action="{{ url_for('update_cart_quantity') }}" method="POST" style="display:contents;">
+                  <input type="hidden" name="food_id" value="{{ food_id }}">
+                  <input type="hidden" name="action" value="increase">
+                  <button class="qty-btn" type="submit">+</button>
+                </form>
+              </div>
+            </td>
+            <td style="font-weight:800;font-size:15px;color:var(--dark2);">₹{{ "%.2f"|format(item.price * item.quantity) }}</td>
+            <td>
+              <form action="{{ url_for('remove_from_cart') }}" method="POST">
+                <input type="hidden" name="food_id" value="{{ food_id }}">
+                <button type="submit" class="btn-remove" title="Remove"><i class="fa-solid fa-trash-can"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Delivery Location (from session) -->
+    <div class="cart-section-card" style="margin-bottom:20px;">
+      <div class="cart-section-head">
+        <h3><i class="fa-solid fa-location-dot" style="color:var(--red);"></i> Delivery Location</h3>
+        <span onclick="document.getElementById('campus-modal').style.display='flex'" style="font-size:13px;font-weight:700;color:var(--brand);cursor:pointer;">Change Campus</span>
+      </div>
+      <div style="padding:20px 24px;display:flex;align-items:center;gap:16px;">
+        {% set emoji_map = {'Engineering': '🏗️', 'Pharmacy': '💊', 'Polytechnic': '🔧'} %}
+        <div style="font-size:36px;">{{ emoji_map.get(session.get('college',''), '🏫') }}</div>
+        <div>
+          <div style="font-weight:800;font-size:15px;color:var(--dark2);">{{ session.get('college', 'Campus not selected') }} College</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:3px;">Mealmate {{ session.get('college', '') }} Canteen — {% if session.get('department') %}{{ session.get('department') }} {% endif %}Pickup Point</div>
+          <div style="font-size:12px;font-weight:700;color:var(--success);margin-top:5px;display:flex;align-items:center;gap:5px;"><i class="fa-solid fa-circle-dot" style="font-size:8px;"></i> Ready for pickup in 10–18 min</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Coupon -->
+    <div class="cart-section-card">
+      <div class="cart-section-head">
+        <h3><i class="fa-solid fa-tag" style="color:var(--brand);"></i> Promo Code</h3>
+      </div>
+      <div class="coupon-box">
+        <form action="{{ url_for('apply_coupon') }}" method="POST">
+          <div class="coupon-row">
+            <input type="text" name="coupon_code" class="coupon-input" placeholder="Enter promo code…" value="{{ session.get('coupon_code', '') }}">
+            {% if session.get('coupon_code') %}
+            <a href="{{ url_for('remove_coupon') }}" class="btn-apply-coupon" style="background:#ef4444;display:inline-flex;align-items:center;gap:6px;">
+              <i class="fa-solid fa-xmark"></i> Remove
+            </a>
+            {% else %}
+            <button type="submit" class="btn-apply-coupon">Apply</button>
+            {% endif %}
+          </div>
+        </form>
+        {% if session.get('coupon_code') %}
+        <div class="coupon-success">
+          <i class="fa-solid fa-circle-check"></i>
+          Coupon "{{ session.get('coupon_code') }}" applied — {{ session.get('discount_percent') }}% off!
+        </div>
+        {% endif %}
+        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+          {% for code in ['WELCOME10', 'FOODIE20', 'HALFPRICE50'] %}
+          <form action="{{ url_for('apply_coupon') }}" method="POST">
+            <input type="hidden" name="coupon_code" value="{{ code }}">
+            <button type="submit" style="padding:5px 12px;border:1.5px dashed var(--brand);border-radius:var(--radius-full);background:var(--brand-light);color:var(--brand-dark);font-size:12px;font-weight:700;cursor:pointer;">{{ code }}</button>
+          </form>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Sidebar -->
+  <div class="order-summary-card">
+    <div class="osCard-head">
+      <h3>Order Summary</h3>
+      <p>{{ cart|length }} item(s) from Mealmate Canteen</p>
+    </div>
+    <div class="os-body">
+      <div class="os-row"><span>Item Total</span><strong>₹{{ "%.2f"|format(subtotal) }}</strong></div>
+      {% if discount > 0 %}
+      <div class="os-row discount"><span>Promo Discount ({{ session.get('discount_percent') }}%)</span><strong>- ₹{{ "%.2f"|format(discount) }}</strong></div>
+      {% endif %}
+      <div class="os-row"><span>Delivery Charges</span><strong style="color:var(--success);">FREE</strong></div>
+      <hr class="os-divider">
+      <div class="os-total"><span>Grand Total</span><span>₹{{ "%.2f"|format(grand_total) }}</span></div>
+
+      <!-- Payment Method -->
+      <div class="payment-title">Payment Method</div>
+      <form id="checkout-form" action="{{ url_for('checkout') }}" method="POST">
+        <div class="pay-option selected" id="pay-cash-opt" onclick="selectPay('Cash')">
+          <input type="radio" name="payment_method" value="Cash" id="pay-cash" checked>
+          <div class="pay-option-info">
+            <strong>💵 Cash at Counter</strong>
+            <span>Pay when you collect your order</span>
+          </div>
+        </div>
+        <div class="pay-option" id="pay-upi-opt" onclick="selectPay('UPI')">
+          <input type="radio" name="payment_method" value="UPI" id="pay-upi">
+          <div class="pay-option-info">
+            <strong>📱 UPI — Scan & Pay</strong>
+            <span>GPay, PhonePe, Paytm, BHIM</span>
+          </div>
+        </div>
+        <button type="button" class="btn-checkout" onclick="handleCheckout()">
+          <i class="fa-solid fa-shield-check"></i> Place Order — ₹{{ "%.2f"|format(grand_total) }}
+        </button>
+      </form>
+
+      <p style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px;display:flex;align-items:center;justify-content:center;gap:5px;">
+        <i class="fa-solid fa-lock"></i> Secure and safe checkout
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- UPI MODAL -->
+<div class="modal-bg" id="upi-modal" onclick="if(event.target===this) this.style.display='none'">
+  <div class="modal-box">
+    <div style="font-size:48px;margin-bottom:8px;">📱</div>
+    <h3 style="font-size:20px;font-weight:800;margin-bottom:6px;">Scan & Pay</h3>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:4px;">Amount to pay</p>
+    <div style="font-size:28px;font-weight:900;color:var(--dark2);margin-bottom:16px;">₹{{ "%.2f"|format(grand_total) }}</div>
+    <div class="qr-wrap">
+      <svg width="160" height="160" viewBox="0 0 100 100" style="background:white;">
+        <!-- Corner squares -->
+        <rect x="5" y="5" width="25" height="25" fill="#1c1c1e"/><rect x="8" y="8" width="19" height="19" fill="white"/><rect x="12" y="12" width="11" height="11" fill="#1c1c1e"/>
+        <rect x="70" y="5" width="25" height="25" fill="#1c1c1e"/><rect x="73" y="8" width="19" height="19" fill="white"/><rect x="77" y="12" width="11" height="11" fill="#1c1c1e"/>
+        <rect x="5" y="70" width="25" height="25" fill="#1c1c1e"/><rect x="8" y="73" width="19" height="19" fill="white"/><rect x="12" y="77" width="11" height="11" fill="#1c1c1e"/>
+        <!-- Data bits -->
+        <rect x="37" y="5" width="6" height="6" fill="#1c1c1e"/><rect x="47" y="5" width="8" height="4" fill="#1c1c1e"/><rect x="58" y="8" width="5" height="8" fill="#1c1c1e"/>
+        <rect x="5" y="37" width="18" height="5" fill="#1c1c1e"/><rect x="5" y="47" width="8" height="10" fill="#1c1c1e"/>
+        <rect x="72" y="35" width="16" height="6" fill="#1c1c1e"/><rect x="85" y="47" width="10" height="9" fill="#1c1c1e"/>
+        <rect x="37" y="85" width="20" height="8" fill="#1c1c1e"/><rect x="65" y="80" width="8" height="15" fill="#1c1c1e"/>
+        <!-- Center brand block -->
+        <rect x="37" y="37" width="26" height="26" rx="4" fill="#cb202d"/>
+        <text x="50" y="53" text-anchor="middle" font-size="7" font-weight="900" fill="white">Meal</text>
+        <text x="50" y="60" text-anchor="middle" font-size="7" font-weight="900" fill="white">mate</text>
+      </svg>
+    </div>
+    <div class="upi-id-badge">UPI ID: mealmate@upi</div>
+    <div class="modal-btns">
+      <button class="btn-modal-cancel" onclick="document.getElementById('upi-modal').style.display='none'">Cancel</button>
+      <button class="btn-modal-confirm" onclick="document.getElementById('checkout-form').submit()">
+        <i class="fa-solid fa-circle-check"></i> I Have Paid
+      </button>
+    </div>
+  </div>
+</div>
+
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">🛒</div>
+  <h2>Your Cart is Empty</h2>
+  <p>You haven't added anything yet. Browse our canteen menu and add something delicious!</p>
+  <a href="{{ url_for('menu') }}" style="display:inline-flex;align-items:center;gap:8px;background:var(--red);color:white;padding:12px 28px;border-radius:var(--radius-sm);font-weight:700;font-size:15px;margin-top:8px;">
+    <i class="fa-solid fa-utensils"></i> Browse Menu
+  </a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function selectPay(method) {
+    document.getElementById('pay-cash-opt').classList.toggle('selected', method==='Cash');
+    document.getElementById('pay-upi-opt').classList.toggle('selected', method==='UPI');
+    document.getElementById('pay-cash').checked = method==='Cash';
+    document.getElementById('pay-upi').checked = method==='UPI';
+  }
+  function handleCheckout() {
+    const method = document.querySelector('input[name="payment_method"]:checked').value;
+    if (method === 'UPI') {
+      document.getElementById('upi-modal').style.display = 'flex';
+    } else {
+      document.getElementById('checkout-form').submit();
+    }
+  }
+</script>
+{% endblock %}

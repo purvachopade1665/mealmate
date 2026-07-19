@@ -1,0 +1,413 @@
+{% extends 'base.html' %}
+{% block title %}Live Order Tracking — #{{ order_id }}{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ── Tracking Page ── */
+.tracking-page {
+  min-height: 80vh;
+  display: flex; align-items: center; justify-content: center;
+  background:
+    radial-gradient(ellipse at 20% 30%, rgba(252,128,25,0.12) 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 70%, rgba(203,32,45,0.10) 0%, transparent 55%),
+    linear-gradient(135deg, #fff9f0 0%, #fff5f5 50%, #f0fff9 100%);
+  padding: 24px 16px;
+  position: relative; overflow: hidden;
+}
+/* Floating bg circles */
+.tracking-page::before {
+  content: ''; position: absolute; top: -80px; left: -80px;
+  width: 320px; height: 320px;
+  background: radial-gradient(circle, rgba(252,128,25,0.10), transparent);
+  border-radius: 50%; animation: orbDrift1 12s ease-in-out infinite alternate;
+}
+.tracking-page::after {
+  content: ''; position: absolute; bottom: -60px; right: -60px;
+  width: 260px; height: 260px;
+  background: radial-gradient(circle, rgba(203,32,45,0.08), transparent);
+  border-radius: 50%; animation: orbDrift2 15s ease-in-out infinite alternate;
+}
+
+.tracking-card {
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-radius: 28px;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.12), 0 4px 16px rgba(203,32,45,0.06);
+  padding: 44px 40px; max-width: 540px; width: 100%;
+  text-align: center; position: relative; overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.60);
+  z-index: 1;
+}
+.tracking-card::before {
+  content:''; position:absolute; top:0;left:0;right:0; height:5px;
+  background: linear-gradient(90deg,#cb202d,#fc8019,#22c55e,#cb202d);
+  background-size: 300% 100%; animation: gradShift 3s linear infinite;
+}
+@keyframes gradShift { 0%{background-position:0%} 100%{background-position:300%} }
+
+.order-id-pill {
+  display:inline-flex; align-items:center; gap:6px;
+  background: linear-gradient(135deg,#fdecea,#fff3e0);
+  color:#cb202d; font-size:13px; font-weight:800;
+  padding:7px 18px; border-radius:20px; margin-bottom:20px;
+  border: 1px solid rgba(203,32,45,0.15);
+  box-shadow: 0 3px 12px rgba(203,32,45,0.12);
+}
+
+/* Bell */
+.bell-wrapper {
+  position:relative; width:100px; height:100px; margin:0 auto 20px;
+}
+.cooking-spinner {
+  width:100px;height:100px; border-radius:50%;
+  border:4px solid #f0f0f0; border-top:4px solid #cb202d;
+  animation:spin 1s linear infinite; position:absolute;top:0;left:0;
+}
+@keyframes spin { to{transform:rotate(360deg)} }
+.bell-circle {
+  width:100px;height:100px; border-radius:50%;
+  background:linear-gradient(135deg,#fdecea,#fff3e0);
+  display:flex;align-items:center;justify-content:center;
+  font-size:44px; position:relative; z-index:1;
+  transition:all .4s ease;
+  box-shadow: 0 4px 20px rgba(203,32,45,0.15);
+}
+.bell-ring-1,.bell-ring-2 {
+  position:absolute; top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:100px;height:100px; border-radius:50%;
+  border:3px solid rgba(203,32,45,0.25); opacity:0;
+}
+.ringing .bell-ring-1 { animation:ringPulse .9s ease-out infinite; }
+.ringing .bell-ring-2 { animation:ringPulse .9s ease-out .22s infinite; }
+.ringing .bell-circle { animation:bellShake .45s ease-in-out infinite; background:linear-gradient(135deg,#fca5a5,#fdecea); }
+.ringing.green .bell-circle { background:linear-gradient(135deg,#bbf7d0,#d1fae5); }
+.ringing.green .bell-ring-1,.ringing.green .bell-ring-2 { border-color:rgba(34,197,94,0.3); }
+@keyframes bellShake { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-14deg)} 75%{transform:rotate(14deg)} }
+@keyframes ringPulse { 0%{opacity:.7;transform:translate(-50%,-50%) scale(1)} 100%{opacity:0;transform:translate(-50%,-50%) scale(2.2)} }
+
+.tracking-title { font-family:var(--font-head); font-size:22px; font-weight:800; color: var(--text-main) !important; margin-bottom:8px; }
+.tracking-sub { font-size:14px; color: var(--text-secondary) !important; max-width:340px; margin:0 auto 24px; line-height:1.6; }
+
+/* Steps */
+.steps-bar { display:flex; align-items:flex-start; justify-content:center; margin:28px 0 24px; }
+.step-item { display:flex; flex-direction:column; align-items:center; flex:1; position:relative; z-index:1; }
+.step-item:not(:last-child)::after {
+  content:''; position:absolute; top:19px; left:50%; width:100%; height:4px;
+  background:#f0f0f0; z-index:0; transition:background .5s ease;
+  border-radius: 2px;
+}
+.step-item.done:not(:last-child)::after { background:linear-gradient(90deg,#cb202d,#fc8019); }
+.step-item.step-final.done:not(:last-child)::after { background:linear-gradient(90deg,#22c55e,#16a34a); }
+.step-circle {
+  width:40px;height:40px; border-radius:50%; background:#f5f5f5;
+  border:3px solid #e0e0e0; display:flex;align-items:center;justify-content:center;
+  font-size:17px; transition:all .5s cubic-bezier(.4,0,.2,1); position:relative;z-index:1;
+}
+.step-item.active .step-circle { background:#fff3e0;border-color:#fc8019; box-shadow:0 0 0 6px rgba(252,128,25,0.14); animation:sPulse 1.2s infinite; }
+.step-item.done .step-circle { background:linear-gradient(135deg,#cb202d,#fc8019); border-color:transparent; box-shadow:0 4px 12px rgba(203,32,45,0.3); }
+.step-item.step-final.done .step-circle { background:linear-gradient(135deg,#22c55e,#16a34a); box-shadow:0 4px 12px rgba(34,197,94,0.3); }
+@keyframes sPulse { 0%,100%{box-shadow:0 0 0 5px rgba(252,128,25,0.14)} 50%{box-shadow:0 0 0 10px rgba(252,128,25,0.06)} }
+.step-label { font-size:10px;font-weight:700;color: var(--text-tertiary) !important;margin-top:7px; }
+.step-item.done .step-label,.step-item.active .step-label { color: var(--text-main) !important; }
+
+/* Banners */
+.status-banner {
+  display:none; align-items:center; gap:14px;
+  padding:18px 22px; border-radius:16px; margin-top:20px; text-align:left;
+  animation:bannerIn .6s cubic-bezier(.4,0,.2,1);
+}
+@keyframes bannerIn { from{opacity:0;transform:translateY(16px) scale(.96)} to{opacity:1;transform:none} }
+.ready-banner { background:linear-gradient(135deg,#fff3e0,#fff8f0); border:2px solid #fc8019; }
+.delivered-banner { background:linear-gradient(135deg,#d1fae5,#ecfdf5); border:2px solid #22c55e; }
+.banner-icon { font-size:36px;flex-shrink:0; animation: iconFloat 2s ease-in-out infinite; }
+.banner-title { font-weight:800;font-size:16px;color: var(--text-main) !important;margin-bottom:3px; }
+.banner-sub { font-size:13px;color: var(--text-secondary) !important; }
+
+/* Notification Popup */
+.notif-popup {
+  position:fixed; top:80px;right:20px;
+  background:white; border-radius:20px;
+  box-shadow:0 16px 60px rgba(0,0,0,0.20); min-width:320px; z-index:99999;
+  overflow:hidden; transform:translateX(130%); transition:transform .5s cubic-bezier(.4,0,.2,1);
+  border: 1px solid rgba(0,0,0,0.06);
+}
+.notif-popup.show { transform:translateX(0); }
+.notif-popup-head { padding:16px 20px; display:flex;align-items:center;gap:10px; }
+.notif-popup-head.ready { background:linear-gradient(135deg,#fc8019,#f97316); }
+.notif-popup-head.delivered { background:linear-gradient(135deg,#22c55e,#16a34a); }
+.notif-popup-head .notif-icon { font-size:22px; }
+.notif-popup-head .notif-title { color:white;font-weight:800;font-size:15px;flex:1; }
+.notif-popup-body { padding:14px 20px;font-size:13px;color: var(--text-main) !important; }
+.notif-bar { height:4px;background:#f0f0f0; }
+.notif-bar-fill { height:100%;animation:barShrink 4.5s linear forwards; }
+.notif-bar-fill.ready { background:linear-gradient(90deg,#fc8019,#f97316); }
+.notif-bar-fill.delivered { background:linear-gradient(90deg,#22c55e,#16a34a); }
+@keyframes barShrink { from{width:100%} to{width:0} }
+
+.campus-info { display:flex;align-items:center;justify-content:center; gap:8px;font-size:13px;color: var(--text-secondary) !important;margin-bottom:20px; }
+.action-row { display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px; }
+.action-row a { display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:14px;font-weight:700;font-size:14px;text-decoration:none;transition:all .25s; }
+.btn-outline { border:2px solid rgba(0,0,0,0.12);color: var(--text-main) !important;background:white; }
+.btn-outline:hover { border-color:var(--red);color:var(--red) !important; }
+.btn-primary { background:linear-gradient(135deg,#cb202d,#fc8019);color:white !important;border:none;box-shadow:0 6px 24px rgba(203,32,45,0.30); }
+.btn-primary:hover { transform:translateY(-2px);box-shadow:0 10px 32px rgba(203,32,45,0.40); }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Notification Popup -->
+<div class="notif-popup" id="notifPopup">
+  <div class="notif-popup-head" id="notifHead">
+    <span class="notif-icon" id="notifIcon">🔔</span>
+    <span class="notif-title" id="notifTitle">Order Update</span>
+  </div>
+  <div class="notif-popup-body" id="notifBody">Your order status has been updated.</div>
+  <div class="notif-bar"><div class="notif-bar-fill" id="notifBarFill"></div></div>
+</div>
+
+<div class="tracking-page">
+  <div class="tracking-card">
+    <div class="order-id-pill">
+      <i class="fa-solid fa-hashtag"></i> Order #{{ order_id }}
+    </div>
+
+    <!-- Bell + Spinner -->
+    <div class="bell-wrapper" id="bellWrapper">
+      <div class="cooking-spinner" id="cookingSpinner"></div>
+      <div class="bell-circle" id="bellCircle"><span id="progEmoji">🍳</span></div>
+      <div class="bell-ring-1"></div>
+      <div class="bell-ring-2"></div>
+    </div>
+
+    <div class="tracking-title" id="progTitle">Preparing Your Order…</div>
+    <div class="tracking-sub" id="progSub">Your order has been received and the canteen is freshly preparing your food!</div>
+
+    {% if session.get('college') %}
+    <div class="campus-info">
+      <i class="fa-solid fa-location-dot" style="color:var(--red);"></i>
+      Pickup at <strong style="color:var(--dark2);">{{ session.get('college') }} Campus Canteen</strong>
+    </div>
+    {% endif %}
+
+    <!-- Progress Steps -->
+    <div class="steps-bar">
+      <div class="step-item done" id="step-placed">
+        <div class="step-circle">📋</div>
+        <div class="step-label">Placed</div>
+      </div>
+      <div class="step-item active" id="step-cooking">
+        <div class="step-circle">🔥</div>
+        <div class="step-label">Cooking</div>
+      </div>
+      <div class="step-item" id="step-ready">
+        <div class="step-circle">🛎️</div>
+        <div class="step-label">Ready</div>
+      </div>
+      <div class="step-item step-final" id="step-delivered">
+        <div class="step-circle">✅</div>
+        <div class="step-label">Delivered</div>
+      </div>
+    </div>
+
+    <!-- Banners -->
+    <div class="status-banner ready-banner" id="readyBanner">
+      <div class="banner-icon">🔔</div>
+      <div>
+        <div class="banner-title">Your food is Ready! 🎉</div>
+        <div class="banner-sub">Please collect from the <strong>{{ session.get('college', 'Campus') }} Canteen Counter</strong></div>
+      </div>
+    </div>
+    <div class="status-banner delivered-banner" id="deliveredBanner">
+      <div class="banner-icon">✅</div>
+      <div>
+        <div class="banner-title">Order Delivered! Enjoy your meal! 😋</div>
+        <div class="banner-sub">Thank you for ordering with Mealmate. Leave a review below!</div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-row" id="actionBtns" style="display:none;">
+      <a href="{{ url_for('my_orders') }}" class="btn-outline"><i class="fa-solid fa-receipt"></i> My Orders</a>
+      <a href="{{ url_for('feedback') }}" class="btn-primary"><i class="fa-regular fa-star"></i> Rate Experience</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const ORDER_ID = {{ order_id }};
+let currentStatus = 'Preparing';
+
+function playBell(type) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const notes = type === 'delivered' ? [523,659,784,1046] : [659,784,880];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.type = type === 'delivered' ? 'triangle' : 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.22, ctx.currentTime + i * 0.18);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.18 + 0.65);
+      osc.start(ctx.currentTime + i * 0.18);
+      osc.stop(ctx.currentTime + i * 0.18 + 0.7);
+    });
+  } catch(e) {}
+}
+
+function ringBell(type) {
+  const w = document.getElementById('bellWrapper');
+  w.classList.add('ringing');
+  if (type === 'delivered') w.classList.add('green');
+  setTimeout(() => w.classList.remove('ringing','green'), 4200);
+}
+
+let popupTimer = null;
+function showPopup(type) {
+  const popup = document.getElementById('notifPopup');
+  const head  = document.getElementById('notifHead');
+  const icon  = document.getElementById('notifIcon');
+  const title = document.getElementById('notifTitle');
+  const body  = document.getElementById('notifBody');
+  const fill  = document.getElementById('notifBarFill');
+
+  head.className = 'notif-popup-head ' + type;
+  if (type === 'ready') {
+    icon.textContent = '🔔'; title.textContent = 'Order Ready for Pickup!';
+    body.textContent = 'Your food is ready. Please collect it from the canteen counter now.';
+  } else {
+    icon.textContent = '✅'; title.textContent = 'Order Delivered!';
+    body.textContent = 'Your order has been delivered. Enjoy your meal! 🎉';
+  }
+  // Re-trigger animation by cloning
+  const newFill = fill.cloneNode(true);
+  newFill.className = 'notif-bar-fill ' + type;
+  fill.parentNode.replaceChild(newFill, fill);
+
+  popup.classList.add('show');
+  if (popupTimer) clearTimeout(popupTimer);
+  popupTimer = setTimeout(() => popup.classList.remove('show'), 5000);
+}
+
+function setStep(id, cls) {
+  const el = document.getElementById(id);
+  if (el) { el.classList.remove('done','active'); el.classList.add(cls); }
+}
+
+function applyStatus(status) {
+  if (status === currentStatus) return;
+  currentStatus = status;
+
+  const spinner = document.getElementById('cookingSpinner');
+  const emoji   = document.getElementById('progEmoji');
+  const title   = document.getElementById('progTitle');
+  const sub     = document.getElementById('progSub');
+
+  if (status === 'Ready') {
+    setStep('step-cooking', 'done');
+    setStep('step-ready', 'done');
+    emoji.textContent = '🛎️';
+    title.textContent = '🔔 Your Order is Ready!';
+    sub.textContent = 'Head to the canteen counter to collect your delicious meal!';
+    spinner.style.animation = 'none'; spinner.style.borderTopColor = '#fc8019';
+    document.getElementById('readyBanner').style.display = 'flex';
+    document.getElementById('actionBtns').style.display = 'flex';
+    playBell('ready'); ringBell('ready'); showPopup('ready');
+
+    // 🎉 SweetAlert2 big popup for Order Ready
+    if (typeof Swal !== 'undefined') {
+      Swal.fire({
+        icon: 'success',
+        title: '🔔 Order Ready!',
+        background: 'var(--surface-bg)',
+        color: 'var(--text-main)',
+        html: '<b style="color:#fc8019;font-size:18px;">Your food is ready for pickup!</b><br><p style="color:var(--text-secondary);margin-top:8px;">Please collect from the <strong>Canteen Counter</strong> now.</p>',
+        confirmButtonText: '✅ Got it!',
+        confirmButtonColor: '#fc8019',
+        showClass: { popup: 'animate__animated animate__bounceIn' },
+        hideClass: { popup: 'animate__animated animate__zoomOut' },
+        timer: 8000,
+        timerProgressBar: true,
+        backdrop: 'rgba(0,0,0,0.5)',
+      });
+      // Confetti burst
+      try {
+        const end = Date.now() + 2000;
+        (function frame() {
+          confetti({ particleCount: 5, angle: 60,  spread: 60, origin: { x: 0 } });
+          confetti({ particleCount: 5, angle: 120, spread: 60, origin: { x: 1 } });
+          if (Date.now() < end) requestAnimationFrame(frame);
+        }());
+      } catch(e){}
+    }
+
+  } else if (status === 'Completed' || status === 'Delivered') {
+    setStep('step-cooking', 'done');
+    setStep('step-ready', 'done');
+    setStep('step-delivered', 'done');
+    emoji.textContent = '🎉';
+    title.textContent = '✅ Order Delivered!';
+    sub.textContent = 'Your food has been delivered. Enjoy your meal and thank you for using Mealmate!';
+    spinner.style.animation = 'none'; spinner.style.borderTopColor = '#22c55e';
+    document.getElementById('readyBanner').style.display = 'none';
+    document.getElementById('deliveredBanner').style.display = 'flex';
+    document.getElementById('actionBtns').style.display = 'flex';
+    playBell('delivered'); ringBell('delivered'); showPopup('delivered');
+
+    // 🎉 SweetAlert2 big popup for Delivered
+    if (typeof Swal !== 'undefined') {
+      Swal.fire({
+        icon: 'success',
+        title: '🎉 Order Delivered!',
+        background: 'var(--surface-bg)',
+        color: 'var(--text-main)',
+        html: '<b style="color:#22c55e;font-size:18px;">Enjoy your meal!</b><br><p style="color:var(--text-secondary);margin-top:8px;">Thank you for ordering with <strong>Mealmate</strong>! 😋</p>',
+        confirmButtonText: '⭐ Rate Experience',
+        confirmButtonColor: '#22c55e',
+        showCancelButton: true,
+        cancelButtonText: 'Close',
+        cancelButtonColor: '#6b7280',
+        backdrop: 'rgba(0,0,0,0.5)',
+      }).then((result) => {
+        if (result.isConfirmed) window.location.href = "{{ url_for('feedback') }}";
+      });
+      // Full confetti
+      try {
+        const end = Date.now() + 3500;
+        (function frame() {
+          confetti({ particleCount: 6, angle: 60,  spread: 65, colors:['#22c55e','#16a34a','#86efac'], origin: { x: 0 } });
+          confetti({ particleCount: 6, angle: 120, spread: 65, colors:['#22c55e','#4ade80','#bbf7d0'], origin: { x: 1 } });
+          if (Date.now() < end) requestAnimationFrame(frame);
+        }());
+      } catch(e){}
+    }
+  }
+}
+
+// SSE
+function connectSSE() {
+  const es = new EventSource(`/api/order/stream/${ORDER_ID}`);
+  es.onmessage = e => {
+    try { const d = JSON.parse(e.data); if (d.type === 'status_update') applyStatus(d.status); } catch(err){}
+  };
+  es.onerror = () => { es.close(); setTimeout(connectSSE, 5000); };
+}
+
+// Polling fallback
+function startPolling() {
+  setInterval(() => {
+    fetch(`/api/order/status/${ORDER_ID}`)
+      .then(r => r.json())
+      .then(d => { if (d.status) applyStatus(d.status); })
+      .catch(() => {});
+  }, 5000);
+}
+
+connectSSE();
+startPolling();
+</script>
+{% endblock %}

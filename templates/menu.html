@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% block title %}Full Menu{% endblock %}
+{% block content %}
+
+<!-- Top bar -->
+<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px;gap:20px;flex-wrap:wrap;">
+  <div>
+    <h1 style="font-family:var(--font-head);font-size:26px;font-weight:800;color:var(--dark2);display:flex;align-items:center;gap:10px;">
+      <span>🍽️</span> Canteen Menu
+      {% if session.get('college') %}
+      <span style="font-size:14px;font-weight:600;color:var(--muted);background:var(--light);padding:5px 14px;border-radius:var(--radius-full);border:1px solid var(--border);">
+        <i class="fa-solid fa-location-dot" style="color:var(--red);"></i> {{ session.get('college') }} Campus
+      </span>
+      {% endif %}
+    </h1>
+    <p style="color:var(--muted);font-size:14px;margin-top:4px;">{{ food_items|length }} items available today</p>
+  </div>
+  <!-- Search -->
+  <div style="position:relative;min-width:280px;">
+    <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;"></i>
+    <input type="text" id="menu-search" class="coupon-input" placeholder="Search dishes..." style="padding-left:38px;border-radius:var(--radius-full);font-size:14px;font-weight:500;letter-spacing:0;text-transform:none;width:100%;" value="{{ search_query or '' }}">
+  </div>
+</div>
+
+<!-- SORT CHIPS -->
+<div class="sort-bar" style="margin-bottom:28px;">
+  <span class="sort-bar-label">Filter:</span>
+  <a href="{{ url_for('menu') }}" class="sort-chip {% if not active_category %}active{% endif %}">🍽️ All</a>
+  <a href="{{ url_for('menu', category='Snacks') }}" class="sort-chip {% if active_category=='Snacks' %}active{% endif %}">🍟 Snacks</a>
+  <a href="{{ url_for('menu', category='Meals') }}" class="sort-chip {% if active_category=='Meals' %}active{% endif %}">🥘 Meals</a>
+  <a href="{{ url_for('menu', category='Drinks') }}" class="sort-chip {% if active_category=='Drinks' %}active{% endif %}">☕ Drinks</a>
+  <a href="{{ url_for('menu', category='Desserts') }}" class="sort-chip {% if active_category=='Desserts' %}active{% endif %}">🍮 Desserts</a>
+</div>
+
+<div class="menu-layout">
+  <!-- Sidebar -->
+  <aside class="menu-sidebar">
+    <div class="sidebar-title">Categories</div>
+    <a href="{{ url_for('menu') }}" class="sidebar-item {% if not active_category %}active{% endif %}">
+      <span>🍽️</span> All Items
+      <span class="sidebar-count">{{ all_count }}</span>
+    </a>
+    <a href="{{ url_for('menu', category='Snacks') }}" class="sidebar-item {% if active_category=='Snacks' %}active{% endif %}">
+      <span>🍟</span> Snacks
+      <span class="sidebar-count">{{ counts.Snacks or 0 }}</span>
+    </a>
+    <a href="{{ url_for('menu', category='Meals') }}" class="sidebar-item {% if active_category=='Meals' %}active{% endif %}">
+      <span>🥘</span> Meals
+      <span class="sidebar-count">{{ counts.Meals or 0 }}</span>
+    </a>
+    <a href="{{ url_for('menu', category='Drinks') }}" class="sidebar-item {% if active_category=='Drinks' %}active{% endif %}">
+      <span>☕</span> Drinks
+      <span class="sidebar-count">{{ counts.Drinks or 0 }}</span>
+    </a>
+    <a href="{{ url_for('menu', category='Desserts') }}" class="sidebar-item {% if active_category=='Desserts' %}active{% endif %}">
+      <span>🍮</span> Desserts
+      <span class="sidebar-count">{{ counts.Desserts or 0 }}</span>
+    </a>
+
+    <div class="sidebar-title" style="margin-top:20px;">Campus Delivery</div>
+    {% set campuses = [('Engineering','🏗️'),('Pharmacy','💊'),('Polytechnic','🔧')] %}
+    {% for college, emoji in campuses %}
+    <div class="sidebar-item {% if session.get('college') == college %}active{% endif %}" onclick="document.getElementById('campus-modal').style.display='flex'" style="cursor:pointer;">
+      <span>{{ emoji }}</span> {{ college }}
+      {% if session.get('college') == college %}
+      <i class="fa-solid fa-circle-check" style="margin-left:auto;color:var(--red);font-size:13px;"></i>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </aside>
+
+  <!-- Grid -->
+  <div>
+    {% if food_items %}
+    <div class="food-grid" id="menu-grid">
+      {% for item in food_items %}
+      <div class="food-card" data-name="{{ item.name.lower() }} {{ item.description.lower() }}" style="animation:fadeUp 0.35s ease {{ loop.index0 * 0.05 }}s both;">
+        <div class="food-img-wrap">
+          <div class="food-veg-badge"></div>
+          <img src="{{ item.image }}" alt="{{ item.name }}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&auto=format&fit=crop&q=60'">
+          <div class="food-offer-tag">{{ item.category }}</div>
+        </div>
+        <div class="food-body">
+          <div class="food-name">{{ item.name }}</div>
+          <div class="food-desc">{{ item.description }}</div>
+          <div class="food-meta">
+            <div class="food-rating {% if loop.index0 % 3 == 2 %}low{% endif %}">
+              <i class="fa-solid fa-star" style="font-size:10px;"></i>
+              {% set ratings = [4.8, 4.6, 4.3, 4.9, 4.7, 4.5] %}
+              {{ ratings[loop.index0 % 6] }}
+            </div>
+            <div class="food-time"><i class="fa-regular fa-clock"></i> 10–18 min</div>
+          </div>
+        </div>
+        <div class="food-footer">
+          <div class="food-price">₹{{ "%.0f"|format(item.price) }}</div>
+          {% if session.get('user_id') %}
+          <form action="{{ url_for('add_to_cart') }}" method="POST">
+            <input type="hidden" name="food_id" value="{{ item.id }}">
+            <button type="submit" class="btn-add"><i class="fa-solid fa-plus"></i> Add</button>
+          </form>
+          {% else %}
+          <a href="{{ url_for('login') }}" class="btn-add"><i class="fa-solid fa-plus"></i> Add</a>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- No search results -->
+    <div id="no-results" style="display:none;text-align:center;padding:60px 24px;background:var(--white);border-radius:var(--radius-xl);border:1px solid var(--border);">
+      <div style="font-size:56px;margin-bottom:16px;">🔍</div>
+      <h3 style="font-size:18px;font-weight:800;margin-bottom:8px;">No items found</h3>
+      <p style="color:var(--muted);font-size:14px;">Try a different keyword or browse another category.</p>
+    </div>
+
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🍽️</div>
+      <h2>No Items Available</h2>
+      <p>No food items are available in this category right now. Check back soon!</p>
+      <a href="{{ url_for('menu') }}" class="btn-add" style="display:inline-flex;margin-top:0;">View All</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const si = document.getElementById('menu-search');
+  if (si) {
+    si.addEventListener('input', () => {
+      const q = si.value.toLowerCase().trim();
+      const cards = document.querySelectorAll('.food-card');
+      let found = 0;
+      cards.forEach(c => {
+        const match = c.dataset.name.includes(q);
+        c.style.display = match ? '' : 'none';
+        if (match) found++;
+      });
+      document.getElementById('menu-grid').style.display = found ? 'grid' : 'none';
+      document.getElementById('no-results').style.display = found ? 'none' : 'block';
+    });
+  }
+</script>
+{% endblock %}

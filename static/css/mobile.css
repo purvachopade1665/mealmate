@@ -1,0 +1,73 @@
+
+/* ========================================
+   MOBILE RESPONSIVE - Fits perfectly on phone
+======================================== */
+@media (max-width: 768px) {
+  .nav-inner { padding: 0 14px; height: 58px; gap: 10px; }
+  .nav-search { display: none; }
+  .nav-logo { font-size: 18px; }
+  .nav-logo img { width: 28px; height: 28px; }
+  .nav-link span { display: none; }
+  .nav-link { padding: 7px 10px; font-size: 13px; }
+  .user-pill span { display: none; }
+  .nav-location { display: none; }
+  
+  .hero-section { padding: 36px 16px 28px; min-height: auto; }
+  .hero-title { font-size: 26px !important; }
+  .hero-sub { font-size: 14px; }
+  .hero-badges { flex-wrap: wrap; justify-content: center; }
+  
+  .menu-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 12px; }
+  .food-card { border-radius: 14px; }
+  .food-img { height: 130px; }
+  .food-name { font-size: 13px; }
+  .food-price { font-size: 14px; }
+  
+  .stat-tiles { grid-template-columns: repeat(2, 1fr) !important; gap: 10px; }
+  .stat-tile { padding: 14px; border-radius: 14px; }
+  .stat-tile-val { font-size: 22px; }
+  
+  .page-wrap, .content-wrap, .container { padding: 0 14px !important; }
+  
+  .admin-tabs-bar { overflow-x: auto; white-space: nowrap; gap: 4px; }
+  .atab { padding: 10px 14px; font-size: 12px; }
+  
+  .order-table { font-size: 11px; }
+  .order-table th, .order-table td { padding: 8px 8px; }
+  
+  .cart-layout { flex-direction: column; }
+  .osCard { width: 100%; }
+  
+  .auth-screen { flex-direction: column; }
+  .auth-left { min-height: 240px; padding: 30px 20px; }
+  .auth-food-icon { font-size: 70px; margin-bottom: 10px; }
+  .auth-left-title { font-size: 22px; }
+  .auth-right { padding: 24px 20px; }
+  .auth-card { max-width: 100%; }
+  
+  .modal-inner, .campus-modal-box { padding: 24px 18px; margin: 16px; width: calc(100% - 32px); }
+  
+  .sort-bar { overflow-x: auto; padding-bottom: 6px; }
+  .sort-chip { white-space: nowrap; font-size: 12px; padding: 6px 12px; }
+  
+  .notif-card { padding: 14px; }
+  .panel-card { padding: 14px; }
+  
+  footer .footer-inner { flex-direction: column; text-align: center; gap: 10px; }
+  footer .footer-links { flex-wrap: wrap; justify-content: center; }
+  
+  .progress-wrap { padding: 20px 14px; }
+  .ps-track { gap: 0; }
+  .ps-label { font-size: 10px; }
+  
+  .section-head { font-size: 20px !important; }
+  h2 { font-size: 20px !important; }
+  h3 { font-size: 17px !important; }
+}
+
+@media (max-width: 480px) {
+  .menu-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 10px; }
+  .food-img { height: 110px; }
+  .stat-tiles { grid-template-columns: repeat(2, 1fr) !important; }
+  .nav-link { padding: 6px 8px; }
+}

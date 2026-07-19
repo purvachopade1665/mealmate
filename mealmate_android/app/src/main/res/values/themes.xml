@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Mealmate" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">#cb202d</item>
+        <item name="colorPrimaryDark">#a81b27</item>
+        <item name="colorAccent">#fc8019</item>
+        <item name="android:windowBackground">#f6f6f9</item>
+        <item name="android:statusBarColor">#cb202d</item>
+    </style>
+</resources>

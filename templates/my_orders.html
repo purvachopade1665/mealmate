@@ -1,0 +1,275 @@
+{% extends 'base.html' %}
+{% block title %}My Orders — Mealmate{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ── Analytics Header ── */
+.orders-analytics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+}
+@media (max-width: 600px) { .orders-analytics { grid-template-columns: 1fr; } }
+
+.analytic-card {
+  background: white;
+  border-radius: 18px;
+  padding: 20px 22px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition: transform 0.2s, box-shadow 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.analytic-card:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(0,0,0,0.10); }
+.analytic-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+}
+.analytic-card.red::before { background: linear-gradient(90deg, #cb202d, #fc8019); }
+.analytic-card.orange::before { background: linear-gradient(90deg, #fc8019, #f59e0b); }
+.analytic-card.green::before { background: linear-gradient(90deg, #22c55e, #16a34a); }
+
+.analytic-icon {
+  width: 48px; height: 48px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.analytic-icon.red { background: #fdecea; }
+.analytic-icon.orange { background: #fff3e0; }
+.analytic-icon.green { background: #e8f5e9; }
+
+.analytic-val {
+  font-family: var(--font-head);
+  font-size: 22px; font-weight: 800; color: var(--dark2); line-height: 1;
+  margin-bottom: 3px;
+}
+.analytic-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+/* ── Page Header ── */
+.orders-page-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+}
+
+/* ── Order Card ── */
+.order-card {
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+  margin-bottom: 18px;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+  border: 1px solid rgba(0,0,0,0.04);
+}
+.order-card:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,0.09); }
+
+/* Status accent line */
+.order-card.status-preparing { border-left: 4px solid #fc8019; }
+.order-card.status-ready     { border-left: 4px solid #22c55e; }
+.order-card.status-completed,
+.order-card.status-delivered { border-left: 4px solid #1565c0; }
+
+.order-card-head {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  padding: 18px 20px 14px; border-bottom: 1px solid #f5f5f5;
+  flex-wrap: wrap; gap: 10px;
+}
+.order-id-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 13px; font-weight: 800; color: var(--dark2);
+}
+.order-datetime {
+  font-size: 12px; color: var(--muted);
+  display: flex; align-items: center; gap: 5px; margin-top: 4px;
+}
+
+/* Items list */
+.order-items-list { padding: 14px 20px; }
+.order-item-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 0; border-bottom: 1px dashed #f5f5f5;
+}
+.order-item-row:last-child { border-bottom: none; }
+.order-item-name { font-size: 14px; font-weight: 600; color: var(--dark2); }
+.order-item-qty {
+  font-size: 12px; font-weight: 700; color: white;
+  background: #cb202d; padding: 2px 8px; border-radius: 10px; margin-left: 8px;
+}
+
+/* Card footer */
+.order-card-foot {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 20px; background: #fafafa;
+  flex-wrap: wrap; gap: 10px;
+}
+.order-total { font-size: 17px; font-weight: 800; color: var(--dark2); }
+.saved-tag { font-size: 12px; color: #22c55e; font-weight: 700; }
+
+/* Status Pill */
+.status-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 12px; border-radius: 20px;
+  font-size: 12px; font-weight: 800; white-space: nowrap;
+}
+.status-pill.preparing { background: #fff3e0; color: #e65100; }
+.status-pill.ready     { background: #e8f5e9; color: #2e7d32; }
+.status-pill.completed,.status-pill.delivered { background: #e3f2fd; color: #1565c0; }
+
+.btn-track {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 9px 18px; border-radius: 12px;
+  background: linear-gradient(135deg,#cb202d,#fc8019); color: white;
+  font-weight: 700; font-size: 13px; text-decoration: none;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.btn-track:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(203,32,45,0.3); }
+
+/* Empty State */
+.empty-state {
+  text-align: center; padding: 80px 24px;
+  background: white; border-radius: 24px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+}
+.empty-icon { font-size: 64px; margin-bottom: 16px; }
+.empty-state h2 { font-family: var(--font-head); font-size: 22px; font-weight: 800; color: var(--dark2); margin-bottom: 10px; }
+.empty-state p { color: var(--muted); font-size: 14px; max-width: 320px; margin: 0 auto 20px; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+{% if orders %}
+<!-- Analytics Row -->
+{% set total_spent = orders | sum(attribute='total_price') %}
+{% set total_count = orders | length %}
+{% set completed_count = orders | selectattr('order_status', 'in', ['Completed','Delivered','Ready']) | list | length %}
+
+<div class="orders-analytics">
+  <div class="analytic-card red">
+    <div class="analytic-icon red">📋</div>
+    <div>
+      <div class="analytic-val">{{ total_count }}</div>
+      <div class="analytic-label">Total Orders</div>
+    </div>
+  </div>
+  <div class="analytic-card orange">
+    <div class="analytic-icon orange">💰</div>
+    <div>
+      <div class="analytic-val">₹{{ "%.0f"|format(total_spent) }}</div>
+      <div class="analytic-label">Total Spent</div>
+    </div>
+  </div>
+  <div class="analytic-card green">
+    <div class="analytic-icon green">✅</div>
+    <div>
+      <div class="analytic-val">{{ completed_count }}</div>
+      <div class="analytic-label">Completed</div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Page Header -->
+<div class="orders-page-header">
+  <div>
+    <h1 style="font-family:var(--font-head);font-size:26px;font-weight:800;color:var(--dark2);display:flex;align-items:center;gap:10px;">
+      <i class="fa-solid fa-receipt" style="color:var(--red);"></i> My Orders
+    </h1>
+    <p style="color:var(--muted);font-size:14px;margin-top:4px;">Your complete order history from Mealmate Campus Canteen</p>
+  </div>
+  <a href="{{ url_for('menu') }}" style="display:inline-flex;align-items:center;gap:8px;background:var(--red);color:white;padding:10px 22px;border-radius:var(--radius-sm);font-weight:700;font-size:14px;text-decoration:none;">
+    <i class="fa-solid fa-plus"></i> New Order
+  </a>
+</div>
+
+{% if orders %}
+  {% for order in orders %}
+  {% set status_class = order.order_status.lower() %}
+  <div class="order-card status-{{ status_class }}">
+    <!-- Card Head -->
+    <div class="order-card-head">
+      <div>
+        <div class="order-id-badge">
+          <i class="fa-solid fa-hashtag" style="color:var(--muted);font-size:11px;"></i>
+          Order #{{ order.id }}
+        </div>
+        <div class="order-datetime">
+          <i class="fa-regular fa-calendar"></i>
+          {{ order.order_date[:10] }}
+          &nbsp;·&nbsp;
+          <i class="fa-regular fa-clock"></i>
+          {{ order.order_date[11:16] if order.order_date|length > 11 else '' }}
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="text-align:right;">
+          <div style="font-size:11px;color:var(--muted);font-weight:600;">Payment</div>
+          <div style="font-size:13px;font-weight:700;color:var(--dark2);">{{ order.payment_method }}</div>
+        </div>
+        <span class="status-pill {{ status_class }}">
+          {% if order.order_status == 'Preparing' %}<i class="fa-solid fa-fire"></i>
+          {% elif order.order_status == 'Ready' %}<i class="fa-solid fa-bell-concierge"></i>
+          {% elif order.order_status in ['Completed','Delivered'] %}<i class="fa-solid fa-circle-check"></i>
+          {% endif %}
+          {{ order.order_status }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Items -->
+    <div class="order-items-list">
+      {% for item in order['items'] %}
+      <div class="order-item-row">
+        <div>
+          <span class="order-item-name">{{ item.name }}</span>
+          <span class="order-item-qty">×{{ item.quantity }}</span>
+        </div>
+        <span style="font-weight:700;color:var(--dark2);">₹{{ "%.2f"|format(item.price * item.quantity) }}</span>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Card Foot -->
+    <div class="order-card-foot">
+      <div style="display:flex;flex-direction:column;gap:4px;">
+        {% if order.discount_applied > 0 %}
+        <div class="saved-tag"><i class="fa-solid fa-tag"></i> Saved ₹{{ "%.2f"|format(order.discount_applied) }}</div>
+        {% endif %}
+        <div class="order-total">Total: ₹{{ "%.2f"|format(order.total_price) }}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        {% if order.order_status == 'Preparing' %}
+        <a href="{{ url_for('order_progress', order_id=order.id) }}" class="btn-track">
+          <i class="fa-solid fa-location-crosshairs"></i> Track Live
+        </a>
+        {% elif order.order_status == 'Ready' %}
+        <div style="background:#e8f5e9;color:#2e7d32;padding:8px 16px;border-radius:12px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;">
+          <i class="fa-solid fa-bell-concierge"></i> Ready to Collect!
+        </div>
+        {% elif order.order_status in ['Completed','Delivered'] %}
+        <div style="background:#e3f2fd;color:#1565c0;padding:8px 16px;border-radius:12px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;">
+          <i class="fa-solid fa-circle-check"></i> Delivered
+        </div>
+        {% endif %}
+        <a href="{{ url_for('feedback') }}" style="font-size:13px;font-weight:700;color:var(--muted);text-decoration:underline;white-space:nowrap;">⭐ Rate</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">📋</div>
+  <h2>No Orders Yet</h2>
+  <p>You haven't placed any orders from Mealmate yet. Browse our menu and start your first order!</p>
+  <a href="{{ url_for('menu') }}" style="display:inline-flex;align-items:center;gap:8px;background:var(--red);color:white;padding:12px 28px;border-radius:var(--radius-sm);font-weight:700;font-size:15px;margin-top:8px;text-decoration:none;">
+    <i class="fa-solid fa-utensils"></i> Browse Menu
+  </a>
+</div>
+{% endif %}
+
+{% endblock %}

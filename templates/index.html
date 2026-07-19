@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+{% block content %}
+
+<!-- HERO -->
+<div class="hero-wrap">
+  <div class="hero-content">
+    <div class="hero-eyebrow"><i class="fa-solid fa-bolt"></i> Fast Campus Delivery</div>
+    <h1 class="hero-title">
+      Hungry on Campus?<br>
+      Get <span>Fresh Food</span><br>
+      Delivered Fast 🍔
+    </h1>
+    <p class="hero-sub">
+      Order hot meals from Mealmate Canteen directly to your college pickup point.
+      Engineering, Pharmacy &amp; Polytechnic campuses — all covered!
+    </p>
+    <div class="hero-search-bar">
+      <input type="text" id="hero-search-input" placeholder="Search samosas, chai, pizza…">
+      <button class="hero-search-btn" onclick="window.location.href='/menu?search='+document.getElementById('hero-search-input').value">
+        <i class="fa-solid fa-magnifying-glass"></i> Search
+      </button>
+    </div>
+    <div class="hero-tags">
+      <span class="hero-tag">🏗️ Engineering</span>
+      <span class="hero-tag">💊 Pharmacy</span>
+      <span class="hero-tag">🔧 Polytechnic</span>
+      <span class="hero-tag">⚡ 15 min delivery</span>
+    </div>
+  </div>
+  <div class="hero-image-side">
+    <img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=800&auto=format&fit=crop&q=80" alt="Canteen Food" class="hero-img">
+    <div class="hero-badge">
+      <div class="hero-badge-icon">⭐</div>
+      <div class="hero-badge-text">
+        <strong>4.8 Rating</strong>
+        <span>2,400+ Happy Students</span>
+      </div>
+    </div>
+    <div class="hero-badge2">🔥 Today's Special</div>
+  </div>
+</div>
+
+<!-- CAMPUS DELIVERY STRIP -->
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:48px;">
+  {% set campuses = [
+    ('🏗️','KKWIEER (Engineering)','Block A Canteen • Panchavati Campus','#e3f2fd','#1565c0'),
+    ('💊','KKW Pharmacy College','Ground Floor Cafeteria • Panchavati Campus','#f3e5f5','#6a1b9a'),
+    ('🔧','KKW Polytechnic','Main Canteen Block • Panchavati Campus','#e8f5e9','#2e7d32'),
+  ] %}
+  {% for emoji, name, details, bg, color in campuses %}
+  <div style="background:{{ bg }};border-radius:var(--radius-lg);padding:24px;border:2px solid {{ color }}22;display:flex;align-items:center;gap:16px;cursor:pointer;transition:var(--transition);" onclick="document.getElementById('campus-modal').style.display='flex'" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='translateY(0)'">
+    <div style="font-size:36px;">{{ emoji }}</div>
+    <div>
+      <div style="font-weight:800;font-size:15px;color:{{ color }};">{{ name }}</div>
+      <div style="font-size:12px;color:#666;margin-top:3px;">{{ details }}</div>
+      <div style="font-size:11px;font-weight:700;color:{{ color }};margin-top:6px;display:flex;align-items:center;gap:5px;"><i class="fa-solid fa-circle-dot" style="font-size:8px;"></i> Accepting Orders</div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- PROMO OFFERS -->
+<h2 class="sec-title"><i class="fa-solid fa-tag" style="color:var(--brand);"></i> Today's Offers</h2>
+<div class="offers-row" style="margin-bottom:48px;">
+  <div class="offer-banner ob-1">
+    <div class="offer-banner-text">
+      <div class="ob-title">10% Off First Order!</div>
+      <div class="ob-sub">New student? Use code below</div>
+      <div class="ob-code" style="margin-top:10px;">WELCOME10</div>
+    </div>
+    <div class="ob-emoji">🎉</div>
+  </div>
+  <div class="offer-banner ob-2">
+    <div class="offer-banner-text">
+      <div class="ob-title">Foodie Special 20% Off</div>
+      <div class="ob-sub">On orders above ₹150</div>
+      <div class="ob-code" style="margin-top:10px;">FOODIE20</div>
+    </div>
+    <div class="ob-emoji">🍔</div>
+  </div>
+  <div class="offer-banner ob-3">
+    <div class="offer-banner-text">
+      <div class="ob-title">Mega Deal — 50% Off!</div>
+      <div class="ob-sub">On selected dessert orders</div>
+      <div class="ob-code" style="margin-top:10px;">HALFPRICE50</div>
+    </div>
+    <div class="ob-emoji">⚡</div>
+  </div>
+</div>
+
+<!-- CATEGORY CHIPS -->
+<h2 class="sec-title"><i class="fa-solid fa-grip" style="color:var(--brand);"></i> Browse by Category</h2>
+<div class="categories-strip" style="margin-bottom:48px;">
+  {% set cats = [
+    ('🍽️','All Items',    ''),
+    ('🍟','Snacks',       'Snacks'),
+    ('🥘','Meals',        'Meals'),
+    ('☕','Drinks',        'Drinks'),
+    ('🍮','Desserts',     'Desserts'),
+  ] %}
+  {% for emoji, label, cat in cats %}
+  <a href="{{ url_for('menu', category=cat) if cat else url_for('menu') }}" class="cat-chip">
+    <span class="cat-chip-emoji">{{ emoji }}</span>
+    <span class="cat-chip-label">{{ label }}</span>
+  </a>
+  {% endfor %}
+</div>
+
+<!-- FEATURED ITEMS -->
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+  <h2 class="sec-title" style="margin-bottom:0;"><i class="fa-solid fa-fire" style="color:var(--red);"></i> Most Popular</h2>
+  <a href="{{ url_for('menu') }}" style="font-size:14px;font-weight:700;color:var(--red);">View All <i class="fa-solid fa-arrow-right"></i></a>
+</div>
+
+{% if featured_items %}
+<div class="food-grid" style="margin-bottom:60px;">
+  {% for item in featured_items %}
+  <div class="food-card" style="animation:fadeUp 0.4s ease {{ loop.index0 * 0.07 }}s both;">
+    <div class="food-img-wrap">
+      <div class="food-veg-badge"></div>
+      <img src="{{ item.image }}" alt="{{ item.name }}" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&auto=format&fit=crop&q=60'">
+      <div class="food-offer-tag">{{ item.category }}</div>
+    </div>
+    <div class="food-body">
+      <div class="food-name">{{ item.name }}</div>
+      <div class="food-desc">{{ item.description }}</div>
+      <div class="food-meta">
+        <div class="food-rating"><i class="fa-solid fa-star" style="font-size:10px;"></i> 4.{{ loop.index + 4 }}</div>
+        <div class="food-time"><i class="fa-regular fa-clock"></i> 10–15 min</div>
+      </div>
+    </div>
+    <div class="food-footer">
+      <div class="food-price">₹{{ "%.0f"|format(item.price) }} <small>per plate</small></div>
+      {% if session.get('user_id') %}
+      <form action="{{ url_for('add_to_cart') }}" method="POST">
+        <input type="hidden" name="food_id" value="{{ item.id }}">
+        <button type="submit" class="btn-add"><i class="fa-solid fa-plus"></i> Add</button>
+      </form>
+      {% else %}
+      <a href="{{ url_for('login') }}" class="btn-add"><i class="fa-solid fa-plus"></i> Add</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- WHY MEALMATE -->
+<div style="background:linear-gradient(135deg,#1c1c1e,#2d2f3e);border-radius:var(--radius-xl);padding:48px;margin-bottom:40px;">
+  <h2 style="font-family:var(--font-head);font-size:26px;font-weight:800;color:white;text-align:center;margin-bottom:36px;">Why Students Love <span style="color:var(--brand);">Mealmate</span></h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:28px;">
+    {% set features = [
+      ('⚡','Lightning Fast','15-minute delivery to your campus pickup zone.','#fff3e8'),
+      ('🎯','Campus Precise','Select your exact college — Engineering, Pharmacy or Polytechnic.','#fdecea'),
+      ('🏷️','Student Discounts','Exclusive promo codes. Save more with every order!','#e8f5e9'),
+      ('📱','Live Tracking','Real-time order preparation status visible on your screen.','#e3f2fd'),
+    ] %}
+    {% for emoji, title, desc, bg in features %}
+    <div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-lg);padding:24px;text-align:center;">
+      <div style="font-size:36px;margin-bottom:12px;">{{ emoji }}</div>
+      <div style="font-weight:800;font-size:16px;color:white;margin-bottom:8px;">{{ title }}</div>
+      <div style="font-size:13px;color:#a0a3b1;line-height:1.6;">{{ desc }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% endblock %}

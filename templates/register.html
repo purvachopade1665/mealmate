@@ -1,0 +1,475 @@
+{% extends 'base.html' %}
+{% block title %}Create Account{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block extra_head %}
+<style>
+/* ── AUTH SCREEN ── */
+.auth-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: stretch;
+  background: #f0f7f0;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ── LEFT PANEL ── */
+.auth-left {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(160deg, #0a3d1f 0%, #1a6b3a 40%, #2d9e5c 100%);
+  position: relative;
+  overflow: hidden;
+  padding: 60px 40px;
+  min-height: 100vh;
+}
+.auth-left::before {
+  content: '';
+  position: absolute;
+  top: -100px; right: -100px;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.auth-left::after {
+  content: '';
+  position: absolute;
+  bottom: -120px; left: -80px;
+  width: 380px; height: 380px;
+  background: radial-gradient(circle, rgba(255,255,255,0.07) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.auth-left-circle1 {
+  position: absolute;
+  top: 60px; left: -60px;
+  width: 200px; height: 200px;
+  border: 2px solid rgba(255,255,255,0.12);
+  border-radius: 50%;
+}
+.auth-left-circle2 {
+  position: absolute;
+  bottom: 80px; right: -40px;
+  width: 150px; height: 150px;
+  border: 2px solid rgba(255,255,255,0.10);
+  border-radius: 50%;
+}
+.auth-left-leaf {
+  position: absolute;
+  top: 30px; right: 30px;
+  font-size: 80px;
+  opacity: 0.25;
+  transform: rotate(-20deg);
+  animation: leafSway 6s ease-in-out infinite alternate;
+}
+.auth-left-leaf2 {
+  position: absolute;
+  bottom: 40px; left: 20px;
+  font-size: 60px;
+  opacity: 0.20;
+  transform: rotate(30deg);
+  animation: leafSway 8s ease-in-out infinite alternate-reverse;
+}
+@keyframes leafSway {
+  0% { transform: rotate(-20deg) scale(1); }
+  100% { transform: rotate(-10deg) scale(1.05); }
+}
+.auth-food-icon {
+  font-size: 110px;
+  margin-bottom: 28px;
+  animation: iconFloat 4s ease-in-out infinite;
+  filter: drop-shadow(0 20px 40px rgba(0,0,0,0.30));
+  position: relative; z-index: 1;
+}
+@keyframes iconFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-14px); }
+}
+.auth-left-title {
+  font-size: 34px; font-weight: 900;
+  color: #ffffff;
+  text-align: center; line-height: 1.2;
+  margin-bottom: 14px;
+  position: relative; z-index: 1;
+  font-family: var(--font-head);
+}
+.auth-left-title span { color: #a8f0c6; }
+.auth-left-sub {
+  font-size: 15px;
+  color: rgba(255,255,255,0.75);
+  text-align: center; line-height: 1.7;
+  max-width: 300px;
+  position: relative; z-index: 1;
+}
+.auth-left-badges {
+  display: flex; gap: 12px; margin-top: 32px;
+  position: relative; z-index: 1;
+  flex-wrap: wrap; justify-content: center;
+}
+.auth-badge {
+  background: rgba(255,255,255,0.13);
+  border: 1px solid rgba(255,255,255,0.20);
+  color: #ffffff;
+  font-size: 12px; font-weight: 700;
+  padding: 7px 14px; border-radius: 999px;
+  backdrop-filter: blur(8px);
+}
+
+/* ── RIGHT PANEL ── */
+.auth-right {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 32px;
+  background: #f0f7f0;
+  overflow-y: auto;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 460px;
+  animation: cardSlideIn 0.5s cubic-bezier(0.4,0,0.2,1) both;
+}
+@keyframes cardSlideIn {
+  from { opacity: 0; transform: translateX(30px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Top nav bar */
+.auth-topbar {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 32px;
+}
+.auth-back-btn {
+  width: 40px; height: 40px;
+  background: #ffffff;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  color: #0a3d1f; font-size: 16px;
+  text-decoration: none;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.10);
+  transition: all 0.2s;
+}
+.auth-back-btn:hover { background: #0a3d1f; color: #ffffff; transform: scale(1.05); }
+.auth-skip-btn {
+  font-size: 14px; font-weight: 700; color: #0a3d1f;
+  text-decoration: none;
+  display: flex; align-items: center; gap: 5px;
+  transition: opacity 0.2s;
+}
+.auth-skip-btn:hover { opacity: 0.7; }
+
+/* Heading */
+.auth-heading {
+  font-size: 28px; font-weight: 900;
+  color: #0a3d1f;
+  margin-bottom: 4px;
+  font-family: var(--font-head); line-height: 1.2;
+}
+.auth-sub {
+  font-size: 14px; color: #4a7a5a; font-weight: 600;
+  margin-bottom: 26px;
+}
+
+/* Form Fields */
+.form-group { margin-bottom: 16px; position: relative; }
+.form-label {
+  display: block; font-size: 12px; font-weight: 800;
+  color: #2d5a3d; margin-bottom: 6px;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.form-icon-wrap {
+  position: relative; display: flex; align-items: center;
+}
+.form-field-icon {
+  position: absolute; left: 16px;
+  color: #2d9e5c; font-size: 15px; z-index: 2;
+}
+.form-input {
+  width: 100%;
+  padding: 14px 16px 14px 46px;
+  background: #ffffff;
+  border: 2px solid #d4edda;
+  border-radius: 14px;
+  font-size: 14px; font-weight: 500;
+  color: #0a3d1f;
+  outline: none; transition: all 0.25s;
+  font-family: var(--font-main);
+  box-sizing: border-box;
+}
+.form-input::placeholder { color: #8aab95; }
+.form-input:focus {
+  border-color: #2d9e5c;
+  box-shadow: 0 0 0 4px rgba(45,158,92,0.12);
+  background: #f8fff9;
+}
+.form-input:-webkit-autofill,
+.form-input:-webkit-autofill:hover,
+.form-input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 30px #ffffff inset !important;
+  -webkit-text-fill-color: #0a3d1f !important;
+}
+.eye-toggle {
+  position: absolute; right: 16px;
+  background: none; border: none;
+  color: #8aab95; cursor: pointer;
+  font-size: 15px; padding: 4px;
+  transition: color 0.2s; z-index: 2;
+}
+.eye-toggle:hover { color: #2d9e5c; }
+
+/* Login Button */
+.btn-auth {
+  width: 100%; padding: 16px;
+  background: linear-gradient(135deg, #0a3d1f 0%, #1a6b3a 50%, #2d9e5c 100%);
+  color: #ffffff;
+  border: none; border-radius: 14px;
+  font-size: 16px; font-weight: 800;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  transition: all 0.25s;
+  box-shadow: 0 8px 28px rgba(10,61,31,0.35);
+  font-family: var(--font-main);
+  position: relative; overflow: hidden;
+  margin-top: 8px;
+}
+.btn-auth::before {
+  content: '';
+  position: absolute; top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+  transition: left 0.5s;
+}
+.btn-auth:hover { transform: translateY(-2px); box-shadow: 0 14px 40px rgba(10,61,31,0.40); }
+.btn-auth:hover::before { left: 100%; }
+.btn-auth:active { transform: translateY(0); }
+
+/* Divider */
+.auth-divider {
+  display: flex; align-items: center; gap: 12px;
+  margin: 20px 0;
+  font-size: 13px; font-weight: 700; color: #8aab95;
+}
+.auth-divider::before, .auth-divider::after {
+  content: ''; flex: 1; height: 1px; background: #d4edda;
+}
+
+/* Social Buttons */
+.social-row { display: flex; gap: 10px; justify-content: center; }
+.btn-social {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 11px 14px;
+  background: #ffffff;
+  border: 2px solid #d4edda;
+  border-radius: 12px;
+  font-size: 13px; font-weight: 700; color: #2d5a3d;
+  cursor: pointer; text-decoration: none;
+  transition: all 0.2s;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.btn-social:hover { border-color: #2d9e5c; background: #f8fff9; transform: translateY(-2px); }
+
+/* Switch Link */
+.auth-switch {
+  text-align: center; margin-top: 24px;
+  font-size: 14px; font-weight: 600; color: #4a7a5a;
+}
+.auth-switch a { color: #0a3d1f; font-weight: 800; text-decoration: none; }
+.auth-switch a:hover { text-decoration: underline; }
+
+/* Flash Messages */
+.flash-msg {
+  padding: 12px 18px; border-radius: 12px;
+  font-size: 14px; font-weight: 700;
+  margin-bottom: 18px;
+  display: flex; align-items: center; gap: 10px;
+}
+.flash-msg.error { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+.flash-msg.success { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+
+/* Two column fields for compact layout */
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+@media (max-width: 768px) {
+  .auth-left { display: none; }
+  .auth-right { padding: 24px 20px; }
+  .form-row { grid-template-columns: 1fr; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-screen">
+
+  <!-- LEFT: Illustration Panel -->
+  <div class="auth-left">
+    <div class="auth-left-circle1"></div>
+    <div class="auth-left-circle2"></div>
+    <div class="auth-left-leaf">🌿</div>
+    <div class="auth-left-leaf2">🍃</div>
+
+    <div class="auth-food-icon">🥘</div>
+    <div class="auth-left-title">Join <span>Mealmate</span><br>Today!</div>
+    <p class="auth-left-sub">Get access to hot meals, live order tracking, exclusive coupons, and more from your campus canteen.</p>
+
+    <div class="auth-left-badges">
+      <span class="auth-badge">🎓 Students Only</span>
+      <span class="auth-badge">🔔 Live Updates</span>
+      <span class="auth-badge">🎟️ Coupons</span>
+    </div>
+  </div>
+
+  <!-- RIGHT: Register Form -->
+  <div class="auth-right">
+    <div class="auth-card">
+
+      <div class="auth-topbar">
+        <a href="{{ url_for('login') }}" class="auth-back-btn" title="Back to Login">
+          <i class="fa-solid fa-chevron-left"></i>
+        </a>
+        <a href="{{ url_for('menu') }}" class="auth-skip-btn">Skip <i class="fa-solid fa-chevron-right"></i></a>
+      </div>
+
+      <h1 class="auth-heading">Register</h1>
+      <p class="auth-sub">Create your new account</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}
+          <div class="flash-msg {{ 'error' if cat == 'danger' else cat }}">
+            <i class="fa-solid {{ 'fa-circle-xmark' if cat == 'danger' else 'fa-circle-check' }}"></i>
+            {{ msg }}
+          </div>
+        {% endfor %}
+      {% endwith %}
+
+      <form action="{{ url_for('register') }}" method="POST" autocomplete="on">
+        <div class="form-group">
+          <div class="form-icon-wrap">
+            <i class="fa-solid fa-user form-field-icon"></i>
+            <input type="text" name="name" class="form-input" placeholder="Full Name" required autocomplete="name">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-icon-wrap">
+            <i class="fa-solid fa-envelope form-field-icon"></i>
+            <input type="email" name="email" class="form-input" placeholder="user@edu.in" required autocomplete="email">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-icon-wrap">
+            <i class="fa-solid fa-graduation-cap form-field-icon"></i>
+            <select name="college" id="reg-college" class="form-input" required>
+              <option value="">— Select your college —</option>
+              <option value="Engineering">🏗️ K.K. Wagh Engineering</option>
+              <option value="Pharmacy">💊 K.K. Wagh Pharmacy</option>
+              <option value="Polytechnic">🔧 K.K. Wagh Polytechnic</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" id="dept-group" style="display:none;">
+          <div class="form-icon-wrap">
+            <i class="fa-solid fa-building-columns form-field-icon"></i>
+            <select name="department" id="register-department" class="form-input">
+              <option value="">— Select your department —</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-icon-wrap">
+            <i class="fa-solid fa-lock form-field-icon"></i>
+            <input type="password" name="password" id="regPassword" class="form-input" placeholder="Password (min. 6 chars)" required minlength="6">
+            <button type="button" class="eye-toggle" onclick="togglePwd('regPassword', this)" aria-label="Show password">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="auth-row" style="margin-bottom:8px;margin-top:4px;">
+          <label class="remember-label" style="font-size:13px;font-weight:600;color:#2d5a3d;display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="checkbox" required style="accent-color:#2d9e5c;width:16px;height:16px;"> 
+            I agree to the Terms &amp; Conditions
+          </label>
+        </div>
+
+        <button type="submit" class="btn-auth">
+          <i class="fa-solid fa-user-plus"></i> Create Account
+        </button>
+      </form>
+
+      <div class="auth-divider">Or Continue with</div>
+
+      <div class="social-row">
+        <a href="#" class="btn-social">
+          <svg width="18" height="18" viewBox="0 0 48 48"><g><path fill="#4285F4" d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 11.8 2 2 11.8 2 24s9.8 22 22 22c11 0 21-8 21-22 0-1.3-.2-2.7-.5-4z"/><path fill="#34A853" d="M6.3 14.7l7 5.1C15 16.1 19.2 13 24 13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 16.3 2 9.7 7.4 6.3 14.7z"/><path fill="#FBBC05" d="M24 46c5.9 0 10.9-2 14.6-5.4l-6.7-5.5C29.9 36.9 27.1 38 24 38c-6.1 0-11.2-4.1-13-9.7l-7 5.4C7.6 40.8 15.2 46 24 46z"/><path fill="#EA4335" d="M44.5 20H24v8.5h11.8c-1 3.1-3.2 5.6-6.1 7.1l6.7 5.5C40.4 38 46 32 46 24c0-1.3-.2-2.7-.5-4z"/></g></svg>
+          Google
+        </a>
+        <a href="#" class="btn-social">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.532-4.697 1.313 0 2.686.235 2.686.235v2.97h-1.513c-1.491 0-1.956.93-1.956 1.874v2.25h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></svg>
+          Facebook
+        </a>
+        <a href="#" class="btn-social">
+          <svg width="18" height="18" viewBox="0 0 814 1000" fill="#000"><path d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76.5 0-103.7 40.8-165.9 40.8s-105-57.8-155.5-127.4C46 376.8 0 265.8 0 161.9c0-100.7 32.2-153.9 93.3-215.9C143.3 0 217.9-49.9 295.6-49.9c78.7 0 132.4 42.8 185.4 42.8 50.7 0 114.3-44.3 204.3-44.3h1.6zm-132.4-52c-42.8-50.7-103.9-80.1-167.9-80.1-78.3 0-138.3 38.5-181.1 38.5-39.5 0-99.6-36.9-178.3-36.9C68.3 210.4 0 280.4 0 405.4c0 95.6 36.9 198.2 82.2 264.5 42.8 60.6 82.2 91.4 139.1 91.4 53.5 0 89.7-37.9 165.9-37.9 77.2 0 107.5 38.7 165.9 38.7 55.4 0 96.7-32.2 138.3-91.4 17.5-25.5 29.1-51.4 37.9-76.5h-1.9z"/></svg>
+          Apple
+        </a>
+      </div>
+
+      <div class="auth-switch">
+        Already have an account? <a href="{{ url_for('login') }}">Sign up</a>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePwd(id, btn) {
+  const input = document.getElementById(id);
+  const icon = btn.querySelector('i');
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.className = 'fa-regular fa-eye-slash';
+    btn.style.color = '#2d9e5c';
+  } else {
+    input.type = 'password';
+    icon.className = 'fa-regular fa-eye';
+    btn.style.color = '#8aab95';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const collegeSelect = document.getElementById('reg-college');
+  const deptGroup = document.getElementById('dept-group');
+  const deptSelect = document.getElementById('register-department');
+
+  if (collegeSelect) {
+    collegeSelect.addEventListener('change', async function() {
+      const val = this.value;
+      if (!val) { deptGroup.style.display = 'none'; deptSelect.removeAttribute('required'); return; }
+      try {
+        const res = await fetch(`/api/departments/${val}`);
+        const data = await res.json();
+        deptSelect.innerHTML = '<option value="">— Select your department —</option>';
+        data.departments.forEach(dept => {
+          const opt = document.createElement('option');
+          opt.value = dept; opt.textContent = dept;
+          deptSelect.appendChild(opt);
+        });
+        deptGroup.style.display = 'block';
+        deptSelect.setAttribute('required', 'required');
+      } catch(err) { console.error('Error fetching departments:', err); }
+    });
+  }
+});
+</script>
+{% endblock %}

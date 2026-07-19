@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Admin Setup — Mealmate{% endblock %}
+{% block content %}
+
+<style>
+.setup-wrap {
+  max-width: 480px;
+  margin: 60px auto;
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 8px 40px rgba(203,32,45,0.13);
+  overflow: hidden;
+}
+.setup-header {
+  background: linear-gradient(135deg, #cb202d, #ff6b35);
+  padding: 36px 36px 28px;
+  text-align: center;
+  color: #fff;
+}
+.setup-header .shield { font-size: 52px; margin-bottom: 10px; }
+.setup-header h1 { font-size: 24px; font-weight: 800; margin: 0; }
+.setup-header p  { font-size: 13px; opacity: 0.9; margin: 6px 0 0; }
+.setup-body { padding: 32px 36px; }
+.setup-field { margin-bottom: 18px; }
+.setup-field label { display: block; font-size: 13px; font-weight: 700; color: #333; margin-bottom: 6px; }
+.setup-field input {
+  width: 100%; padding: 11px 14px; border: 2px solid #e8e8e8;
+  border-radius: 10px; font-size: 15px; outline: none; transition: border .2s;
+  box-sizing: border-box;
+}
+.setup-field input:focus { border-color: #cb202d; }
+.setup-secret {
+  background: #fff8e1; border: 2px dashed #ffc107;
+  border-radius: 10px; padding: 14px; margin-bottom: 18px;
+}
+.setup-secret label { color: #e65100; font-weight: 700; font-size: 13px; }
+.setup-secret input { background: transparent; border: none; border-bottom: 2px solid #ffc107; border-radius: 0; padding: 8px 0; }
+.btn-setup {
+  width: 100%; padding: 14px; background: linear-gradient(135deg,#cb202d,#ff6b35);
+  color: #fff; border: none; border-radius: 12px; font-size: 16px;
+  font-weight: 800; cursor: pointer; transition: opacity .2s;
+}
+.btn-setup:hover { opacity: 0.9; }
+.warn-box {
+  background: #fff3cd; border-left: 4px solid #ffc107;
+  border-radius: 8px; padding: 12px 16px; margin-bottom: 22px;
+  font-size: 13px; color: #856404;
+}
+</style>
+
+<div class="setup-wrap">
+  <div class="setup-header">
+    <div class="shield">🛡️</div>
+    <h1>Admin Account Setup</h1>
+    <p>One-time setup — create the Mealmate admin account</p>
+  </div>
+  <div class="setup-body">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="warn-box">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <div class="warn-box">
+      ⚠️ This page is only accessible once. After the admin account is created, this page will be disabled automatically.
+    </div>
+
+    <form method="POST" action="/admin/setup">
+      <div class="setup-field">
+        <label>👤 Full Name</label>
+        <input type="text" name="name" placeholder="e.g. Canteen Admin" required>
+      </div>
+      <div class="setup-field">
+        <label>📧 Email Address</label>
+        <input type="email" name="email" placeholder="admin@kkwagh.edu.in" required>
+      </div>
+      <div class="setup-field">
+        <label>🔒 Password</label>
+        <input type="password" name="password" placeholder="Choose a strong password" required>
+      </div>
+      <div class="setup-secret">
+        <label>🔑 Secret Setup Key</label>
+        <input type="password" name="secret_key" placeholder="Enter the admin secret key" required>
+        <div style="font-size:12px;color:#888;margin-top:6px;">Contact IT / system administrator for the secret key</div>
+      </div>
+      <button type="submit" class="btn-setup">🚀 Create Admin Account</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

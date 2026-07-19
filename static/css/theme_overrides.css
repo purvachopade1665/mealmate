@@ -1,0 +1,315 @@
+/* ================================================================
+   MEALMATE THEME OVERRIDES
+   Loaded LAST so it wins over all other styles.
+   Uses explicit hex colors (not CSS variables) for reliability.
+================================================================ */
+
+/* ───────────────────────────────────────────
+   DARK MODE  (html[data-theme="dark"])
+─────────────────────────────────────────── */
+html[data-theme="dark"] body {
+  background-color: #0f101a !important;
+  color: #f1f5f9 !important;
+}
+
+/* ALL headings → white */
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] h4,
+html[data-theme="dark"] h5,
+html[data-theme="dark"] h6 {
+  color: #ffffff !important;
+}
+
+/* General text */
+html[data-theme="dark"] p,
+html[data-theme="dark"] span,
+html[data-theme="dark"] li,
+html[data-theme="dark"] label,
+html[data-theme="dark"] strong,
+html[data-theme="dark"] b,
+html[data-theme="dark"] td,
+html[data-theme="dark"] small {
+  color: #e2e8f0;
+}
+
+/* Specific text classes */
+html[data-theme="dark"] .food-name,
+html[data-theme="dark"] .ci-name,
+html[data-theme="dark"] .order-id-badge,
+html[data-theme="dark"] .stat-tile-val,
+html[data-theme="dark"] .tracking-title,
+html[data-theme="dark"] .banner-title,
+html[data-theme="dark"] .notif-student-name,
+html[data-theme="dark"] .progress-title,
+html[data-theme="dark"] .section-title {
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .food-desc,
+html[data-theme="dark"] .food-cat,
+html[data-theme="dark"] .ci-cat,
+html[data-theme="dark"] .order-date,
+html[data-theme="dark"] .stat-tile-label,
+html[data-theme="dark"] .notif-time-stamp,
+html[data-theme="dark"] .tracking-sub,
+html[data-theme="dark"] .progress-sub,
+html[data-theme="dark"] .ps-label {
+  color: #94a3b8 !important;
+}
+
+/* Card / Panel surfaces */
+html[data-theme="dark"] .food-card,
+html[data-theme="dark"] .stat-tile,
+html[data-theme="dark"] .cart-item,
+html[data-theme="dark"] .order-card,
+html[data-theme="dark"] .osCard,
+html[data-theme="dark"] .os-body,
+html[data-theme="dark"] .notif-card,
+html[data-theme="dark"] .panel-card,
+html[data-theme="dark"] .modal-inner,
+html[data-theme="dark"] .campus-modal-box,
+html[data-theme="dark"] .feedback-card,
+html[data-theme="dark"] .profile-card,
+html[data-theme="dark"] .orders-received-section,
+html[data-theme="dark"] .notifications-panel,
+html[data-theme="dark"] .filter-card {
+  background-color: #1e1f2e !important;
+  border-color: rgba(255,255,255,0.09) !important;
+  color: #f1f5f9 !important;
+}
+
+/* Navbar */
+html[data-theme="dark"] .navbar {
+  background-color: rgba(15,16,26,0.95) !important;
+  border-bottom-color: rgba(255,255,255,0.08) !important;
+}
+html[data-theme="dark"] .nav-link {
+  color: #e2e8f0 !important;
+}
+html[data-theme="dark"] .nav-location strong {
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .nav-location .loc-muted {
+  color: #94a3b8 !important;
+}
+html[data-theme="dark"] .user-pill span {
+  color: #ffffff !important;
+}
+
+/* Table */
+html[data-theme="dark"] .order-table th {
+  background-color: #151623 !important;
+  color: #94a3b8 !important;
+  border-color: rgba(255,255,255,0.07) !important;
+}
+html[data-theme="dark"] .order-table td {
+  color: #e2e8f0 !important;
+  border-color: rgba(255,255,255,0.06) !important;
+}
+html[data-theme="dark"] .order-table tr:nth-child(even) td {
+  background-color: #262738 !important;
+}
+
+/* Inputs */
+html[data-theme="dark"] input:not([type=checkbox]):not([type=radio]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background-color: #151623 !important;
+  color: #ffffff !important;
+  border-color: rgba(255,255,255,0.12) !important;
+}
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #64748b !important;
+}
+html[data-theme="dark"] select option {
+  background-color: #1e1f2e !important;
+  color: #ffffff !important;
+}
+
+/* Sort/filter chips */
+html[data-theme="dark"] .sort-chip {
+  background-color: #262738 !important;
+  color: #e2e8f0 !important;
+  border-color: rgba(255,255,255,0.12) !important;
+}
+html[data-theme="dark"] .sort-chip.active {
+  background-color: #e8293a !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .filter-btn {
+  color: #e2e8f0 !important;
+}
+html[data-theme="dark"] .filter-btn.active {
+  background-color: #e8293a !important;
+  color: #ffffff !important;
+}
+
+/* Status pills - colored but visible */
+html[data-theme="dark"] .status-pill.pending    { background-color: rgba(234,88,12,0.25)  !important; color: #fb923c !important; }
+html[data-theme="dark"] .status-pill.preparing  { background-color: rgba(202,138,4,0.25)  !important; color: #facc15 !important; }
+html[data-theme="dark"] .status-pill.ready      { background-color: rgba(22,163,74,0.25)  !important; color: #4ade80 !important; }
+html[data-theme="dark"] .status-pill.completed,
+html[data-theme="dark"] .status-pill.delivered  { background-color: rgba(37,99,235,0.25)  !important; color: #60a5fa !important; }
+
+/* Admin page */
+html[data-theme="dark"] .admin-content-wrap {
+  background-color: #0f101a !important;
+}
+html[data-theme="dark"] .admin-tabs-bar {
+  background-color: #1e1f2e !important;
+  border-color: rgba(255,255,255,0.09) !important;
+}
+html[data-theme="dark"] .atab {
+  color: #94a3b8 !important;
+}
+html[data-theme="dark"] .atab.active {
+  color: #e8293a !important;
+  border-color: #e8293a !important;
+}
+
+/* ───────────────────────────────────────────
+   LIGHT MODE  (html[data-theme="light"])
+─────────────────────────────────────────── */
+html[data-theme="light"] body {
+  background-color: #f4f5fc !important;
+  color: #12131f !important;
+}
+
+html[data-theme="light"] h1,
+html[data-theme="light"] h2,
+html[data-theme="light"] h3,
+html[data-theme="light"] h4,
+html[data-theme="light"] h5,
+html[data-theme="light"] h6 {
+  color: #12131f !important;
+}
+
+html[data-theme="light"] p,
+html[data-theme="light"] span,
+html[data-theme="light"] li,
+html[data-theme="light"] label,
+html[data-theme="light"] strong,
+html[data-theme="light"] b,
+html[data-theme="light"] td,
+html[data-theme="light"] small {
+  color: #1e293b;
+}
+
+html[data-theme="light"] .food-name,
+html[data-theme="light"] .ci-name,
+html[data-theme="light"] .order-id-badge,
+html[data-theme="light"] .stat-tile-val,
+html[data-theme="light"] .tracking-title,
+html[data-theme="light"] .notif-student-name,
+html[data-theme="light"] .progress-title,
+html[data-theme="light"] .section-title {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .food-desc,
+html[data-theme="light"] .food-cat,
+html[data-theme="light"] .ci-cat,
+html[data-theme="light"] .order-date,
+html[data-theme="light"] .stat-tile-label,
+html[data-theme="light"] .notif-time-stamp,
+html[data-theme="light"] .tracking-sub,
+html[data-theme="light"] .progress-sub {
+  color: #64748b !important;
+}
+
+html[data-theme="light"] .food-card,
+html[data-theme="light"] .stat-tile,
+html[data-theme="light"] .cart-item,
+html[data-theme="light"] .order-card,
+html[data-theme="light"] .osCard,
+html[data-theme="light"] .os-body,
+html[data-theme="light"] .notif-card,
+html[data-theme="light"] .panel-card,
+html[data-theme="light"] .orders-received-section,
+html[data-theme="light"] .notifications-panel {
+  background-color: #ffffff !important;
+  border-color: rgba(0,0,0,0.07) !important;
+  color: #12131f !important;
+}
+
+html[data-theme="light"] .navbar {
+  background-color: rgba(255,255,255,0.92) !important;
+  border-bottom-color: rgba(0,0,0,0.08) !important;
+}
+html[data-theme="light"] .nav-link {
+  color: #374151 !important;
+}
+html[data-theme="light"] .nav-location strong {
+  color: #12131f !important;
+}
+html[data-theme="light"] .nav-location .loc-muted {
+  color: #6b7280 !important;
+}
+
+html[data-theme="light"] .order-table th {
+  background-color: #f9fafb !important;
+  color: #6b7280 !important;
+}
+html[data-theme="light"] .order-table td {
+  color: #1e293b !important;
+}
+
+html[data-theme="light"] input:not([type=checkbox]):not([type=radio]),
+html[data-theme="light"] select,
+html[data-theme="light"] textarea {
+  background-color: #ffffff !important;
+  color: #12131f !important;
+  border-color: rgba(0,0,0,0.10) !important;
+}
+html[data-theme="light"] input::placeholder,
+html[data-theme="light"] textarea::placeholder {
+  color: #9ca3af !important;
+}
+
+html[data-theme="light"] .sort-chip {
+  background-color: #ffffff !important;
+  color: #374151 !important;
+  border-color: rgba(0,0,0,0.10) !important;
+}
+html[data-theme="light"] .filter-btn {
+  color: #374151 !important;
+}
+
+/* ── ALWAYS: Preserve gradient text, never override ── */
+.nav-logo,
+html[data-theme="dark"] .nav-logo,
+html[data-theme="light"] .nav-logo {
+  -webkit-text-fill-color: transparent !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+}
+.auth-brand-name {
+  -webkit-text-fill-color: transparent !important;
+}
+
+/* ── ALWAYS: White text on colored/dark sections (hero, banners) ── */
+.hero-section h1,
+.hero-section h2,
+.hero-section p,
+.hero-section span,
+.cart-section-head h3,
+.osCard-head h3,
+.osCard-head p,
+.ready-banner *,
+.progress-wrap h2,
+.progress-wrap p {
+  color: #ffffff !important;
+}
+
+/* ── Button text always white ── */
+.btn-auth,
+.btn-add,
+.btn-logout,
+.btn-signup,
+.btn-signin,
+.btn-modal-confirm {
+  color: #ffffff !important;
+}

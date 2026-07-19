@@ -1,0 +1,832 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard — Mealmate{% endblock %}
+{% block content %}
+<style>
+.toast {
+  background: #fff; border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+  padding: 0; overflow: hidden; min-width: 340px; max-width: 380px;
+  pointer-events: all;
+  animation: toastIn .4s cubic-bezier(.4,0,.2,1);
+  border-left: 5px solid #cb202d;
+}
+.toast-header {
+  background: linear-gradient(135deg,#cb202d,#ff6b35);
+  padding: 12px 16px; display:flex; align-items:center; gap:10px;
+}
+.toast-header .icon { font-size:20px; }
+.toast-header .title { color:#fff; font-weight:800; font-size:14px; flex:1; }
+.toast-header .close-toast {
+  background:none; border:none; color:rgba(255,255,255,0.8);
+  cursor:pointer; font-size:16px; padding:0;
+}
+.toast-body { padding: 14px 16px; }
+.toast-campus { font-size:12px; font-weight:700; color:#cb202d; margin-bottom:6px; }
+.toast-items  { font-size:13px; color:#444; margin-bottom:8px; }
+.toast-total  { font-size:16px; font-weight:800; color: var(--text-main) !important; }
+.toast-bar { height: 4px; background: #f0f0f0; }
+.toast-bar-fill { height: 100%; background: linear-gradient(90deg,#cb202d,#ff6b35); width: 100%; animation: shrink 5s linear forwards; }
+
+/* ── Live dot ── */
+.live-dot {
+  display: inline-block; width: 8px; height: 8px;
+  background: #22c55e; border-radius: 50%; margin-right: 6px;
+  animation: pulse 1.5s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.4)} }
+@keyframes toastIn { from{transform:translateX(120%);opacity:0} to{transform:translateX(0);opacity:1} }
+@keyframes slideInRight { from{transform:translateX(30px);opacity:0} to{transform:translateX(0);opacity:1} }
+@keyframes shrink { from{width:100%} to{width:0} }
+
+/* ── Two-Column Main Layout ── */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 2.2fr 1fr;
+  gap: 24px;
+  margin-top: 20px;
+}
+@media (max-width: 1024px) { .dashboard-grid { grid-template-columns: 1fr; } }
+
+/* ── Left Side: Orders Received ── */
+.orders-received-section {
+  background: #fff; border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.05); padding: 24px;
+}
+.section-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 16px; border-bottom: 1px solid #f0f0f0; padding-bottom: 14px;
+}
+.section-title {
+  font-family: var(--font-head); font-size: 18px; font-weight: 800;
+  color: var(--dark2); display: flex; align-items: center; gap: 8px;
+}
+.orders-count-badge {
+  background: #fdecea; color: var(--red); font-size: 12px;
+  font-weight: 800; padding: 4px 10px; border-radius: 12px;
+}
+
+/* ── Filter Bar ── */
+.filter-bar {
+  display: flex; align-items: center; gap: 8px;
+  flex-wrap: wrap; margin-bottom: 16px;
+}
+.filter-btn {
+  padding: 6px 14px; border-radius: 20px; border: 2px solid #e0e0e0;
+  font-size: 12px; font-weight: 700; cursor: pointer;
+  background: white; color: #666; transition: all 0.2s;
+}
+.filter-btn:hover { border-color: #cb202d; color: #cb202d; }
+.filter-btn.active { background: #cb202d; color: white; border-color: #cb202d; }
+.filter-btn.orange.active { background: #fc8019; border-color: #fc8019; }
+.filter-btn.green.active { background: #22c55e; border-color: #22c55e; }
+.filter-btn.blue.active { background: #1565c0; border-color: #1565c0; }
+
+.export-btn {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 16px; border-radius: 10px;
+  background: linear-gradient(135deg,#1565c0,#1e88e5); color: white;
+  font-size: 12px; font-weight: 700; text-decoration: none;
+  transition: all 0.2s;
+}
+.export-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(21,101,192,0.3); }
+
+/* ── Right Side: Live Notifications Feed ── */
+.notifications-panel {
+  background: #fff; border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.05); padding: 24px;
+  display: flex; flex-direction: column; height: max-content; max-height: 680px;
+}
+.notif-feed-container { overflow-y: auto; flex-grow: 1; padding-right: 4px; }
+.notif-card {
+  background: #fff8f8; border-left: 4px solid #cb202d; border-radius: 12px;
+  padding: 14px; margin-bottom: 12px; animation: slideInRight .4s ease;
+  box-shadow: 0 2px 8px rgba(203,32,45,0.04);
+}
+.notif-card.new {
+  border-left-color: #fc8019; background: #fff3e0;
+  animation: pulseNewCard 1s infinite alternate;
+}
+@keyframes pulseNewCard {
+  0% { box-shadow: 0 0 4px rgba(252,128,25,0.2); }
+  100% { box-shadow: 0 0 12px rgba(252,128,25,0.45); }
+}
+.notif-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.notif-student-name { font-weight: 800; font-size: 13px; color: var(--text-main) !important; }
+.notif-time-stamp { font-size: 11px; color: #888; }
+.notif-card-details { font-size: 12px; color: #555; margin-bottom: 6px; }
+.notif-card-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11px; }
+.notif-card-campus { font-weight: 700; color: #cb202d; background: rgba(203,32,45,0.08); padding: 2px 8px; border-radius: 10px; }
+.notif-card-price { font-weight: 800; font-size: 13px; color: #2e7d32; }
+
+/* Highlight new rows */
+.new-order-row { animation: highlightRow 3s ease forwards; }
+@keyframes highlightRow { 0%{background:#fff3e0;} 100%{background:transparent;} }
+
+/* AJAX status buttons */
+.status-action-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.btn-sm {
+  padding: 5px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
+  cursor: pointer; border: none; transition: all 0.15s;
+}
+.btn-sm.green { background: #e8f5e9; color: #2e7d32; }
+.btn-sm.green:hover { background: #22c55e; color: white; }
+.btn-sm.blue { background: #e3f2fd; color: #1565c0; }
+.btn-sm.blue:hover { background: #1565c0; color: white; }
+.btn-sm.purple { background: #f3e5f5; color: #6a1b9a; }
+.btn-sm.purple:hover { background: #7b1fa2; color: white; }
+.btn-sm:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ── ADMIN GLOBAL TEXT OVERRIDES — Support Dark/Light Mode ── */
+.orders-received-section,
+.notifications-panel {
+  color: var(--text-main);
+}
+.section-title { color: var(--text-main) !important; }
+.stat-tile-val { color: var(--text-main) !important; }
+.stat-tile-label { color: var(--text-secondary) !important; }
+.order-table th { color: var(--text-secondary) !important; background: var(--input-bg) !important; }
+.order-table td { color: var(--text-main) !important; border-bottom-color: var(--surface-border) !important; }
+.order-table tr:hover td { background: var(--surface-bg-hover) !important; }
+.status-pill { font-weight: 800 !important; }
+.filter-btn { color: var(--text-main) !important; }
+.notif-student-name { color: var(--text-main) !important; }
+.notif-card-details { color: var(--text-secondary) !important; }
+.notif-time-stamp { color: var(--text-tertiary) !important; }
+
+/* ── ADMIN BACKGROUND ── */
+.admin-content-wrap {
+  position: relative;
+  min-height: 60vh;
+  padding: 8px 0;
+}
+
+/* ── STAT TILES ── */
+.stat-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap: 16px; margin-bottom: 24px; }
+.stat-tile {
+  background: rgba(255,255,255,0.90) !important;
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(0,0,0,0.07) !important;
+  border-radius: 18px; padding: 20px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.stat-tile:hover { transform: translateY(-3px); box-shadow: 0 10px 32px rgba(0,0,0,0.10); }
+.stat-tile-icon { font-size: 28px; margin-bottom: 4px; }
+.stat-tile-val { font-size: 28px; font-weight: 900; color: var(--text-main) !important; font-family: var(--font-head); }
+.stat-tile-label { font-size: 13px; color: var(--text-secondary) !important; font-weight: 600; }
+
+/* ── ORDER TABLE OVERRIDES ── */
+.order-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.order-table th {
+  text-align: left; padding: 11px 14px;
+  font-size: 11px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.6px; color: #9ca3af !important;
+  background: #f9fafb !important; border-bottom: 1px solid rgba(0,0,0,0.07);
+}
+.order-table td { padding: 14px; border-bottom: 1px solid rgba(0,0,0,0.05); color: #2d2e3e !important; vertical-align: middle; }
+.order-table tr:hover td { background: #fff8f5; }
+
+/* ── SECTION BACKGROUNDS ── */
+.orders-received-section {
+  background: var(--surface-bg-glass) !important;
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--surface-border);
+}
+.notifications-panel {
+  background: var(--surface-bg-glass) !important;
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--surface-border);
+}
+
+/* ── TABS ── */
+.admin-tab-btn { color: var(--text-main) !important; }
+.admin-tab-btn.active { color: var(--red) !important; border-bottom-color: var(--red) !important; }
+.admin-tab-panel h3 { color: var(--text-main) !important; }
+.admin-tab-panel td, .admin-tab-panel th { color: var(--text-main) !important; }
+.admin-tab-panel th { color: var(--text-secondary) !important; background: var(--input-bg) !important; }
+</style>
+
+<!-- Background Flash Overlay -->
+<div class="bg-flash-overlay" id="bgFlash"></div>
+
+<!-- Bubble Container -->
+<div class="bubble-container" id="bubbleContainer"></div>
+
+<!-- Toast Container -->
+<div id="toastContainer" style="position:fixed; bottom:30px; right:30px; z-index:99999; display:flex; flex-direction:column; gap:12px; pointer-events:none;"></div>
+
+<!-- Dashboard Header -->
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;flex-wrap:wrap;gap:12px;">
+  <div>
+    <h1 style="font-family:var(--font-head);font-size:24px;font-weight:800;color:#12131f !important;display:flex;align-items:center;gap:10px;">
+      <i class="fa-solid fa-gauge-high" style="color:var(--red);"></i> Mealmate Admin Terminal
+    </h1>
+    <p style="color:#6b7280 !important;font-size:13px;margin-top:4px;">
+      <span class="live-dot"></span> Live Terminal — monitoring orders and notifications
+    </p>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+    <span style="padding:8px 14px;background:var(--brand-light);color:var(--brand-dark);border-radius:var(--radius-sm);font-size:12px;font-weight:800;">🏗️ Engineering</span>
+    <span style="padding:8px 14px;background:#f3e5f5;color:#6a1b9a;border-radius:var(--radius-sm);font-size:12px;font-weight:800;">💊 Pharmacy</span>
+    <span style="padding:8px 14px;background:#e8f5e9;color:#2e7d32;border-radius:var(--radius-sm);font-size:12px;font-weight:800;">🔧 Polytechnic</span>
+  </div>
+</div>
+
+<!-- Stats Row -->
+<div class="admin-stat-row">
+  <div class="stat-tile">
+    <div class="stat-tile-icon" style="background:#fdecea;"><i class="fa-solid fa-receipt" style="color:var(--red);"></i></div>
+    <div class="stat-tile-val" id="statOrders">{{ stats.total_orders }}</div>
+    <div class="stat-tile-label">Total Orders</div>
+  </div>
+  <div class="stat-tile">
+    <div class="stat-tile-icon" style="background:#fff3e8;"><i class="fa-solid fa-indian-rupee-sign" style="color:var(--brand);"></i></div>
+    <div class="stat-tile-val">₹{{ "%.0f"|format(stats.total_revenue) }}</div>
+    <div class="stat-tile-label">Revenue Collected</div>
+  </div>
+  <div class="stat-tile">
+    <div class="stat-tile-icon" style="background:#e8f5e9;"><i class="fa-solid fa-burger" style="color:#2e7d32;"></i></div>
+    <div class="stat-tile-val">{{ stats.total_foods }}</div>
+    <div class="stat-tile-label">Menu Items</div>
+  </div>
+  <div class="stat-tile">
+    <div class="stat-tile-icon" style="background:#e3f2fd;"><i class="fa-regular fa-star" style="color:#1565c0;"></i></div>
+    <div class="stat-tile-val">{{ stats.total_feedback }}</div>
+    <div class="stat-tile-label">Reviews</div>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="admin-tabs-bar">
+  <div class="atab active" onclick="showTab('orders', this)"><i class="fa-solid fa-desktop"></i> Order & Notification Terminal</div>
+  <div class="atab" onclick="showTab('add-food', this)"><i class="fa-solid fa-plus-circle"></i> Add Food</div>
+  <div class="atab" onclick="showTab('coupons', this)"><i class="fa-solid fa-tags"></i> Coupons</div>
+  <div class="atab" onclick="showTab('reviews', this)"><i class="fa-regular fa-comments"></i> Reviews</div>
+</div>
+
+<!-- TAB: Orders & Notification Terminal -->
+<div id="tab-orders">
+  <div class="dashboard-grid">
+    
+    <!-- Left Column: Orders Received -->
+    <div class="orders-received-section">
+      <div class="section-header">
+        <h2 class="section-title">
+          <i class="fa-solid fa-utensils" style="color:var(--red);"></i> Orders Received
+        </h2>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="orders-count-badge" id="ordersBadge">Live Feed</span>
+          <a href="{{ url_for('admin_export_orders') }}" class="export-btn">
+            <i class="fa-solid fa-file-csv"></i> Export CSV
+          </a>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterOrders('all', this)">🔢 All</button>
+        <button class="filter-btn orange" onclick="filterOrders('preparing', this)">🔥 Preparing</button>
+        <button class="filter-btn green" onclick="filterOrders('ready', this)">🛎️ Ready</button>
+        <button class="filter-btn blue" onclick="filterOrders('completed', this)">✅ Delivered</button>
+      </div>
+
+      <div class="admin-table-wrap" style="box-shadow:none; padding:0;">
+        {% if orders %}
+        <table class="admin-table" id="ordersTable">
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Campus / Dept</th>
+              <th>Student</th>
+              <th>Items</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody">
+            {% for order in orders %}
+            <tr id="order-row-{{ order.id }}">
+              <td><strong>#{{ order.id }}</strong><br><span style="font-size:11px;color:var(--muted);">{{ order.order_date[:16] }}</span></td>
+              <td>
+                {% set emoji_map = {'Engineering': '🏗️', 'Pharmacy': '💊', 'Polytechnic': '🔧'} %}
+                <span style="font-size:13px;font-weight:700;">{{ emoji_map.get(order.college or '', '🏫') }} {{ order.college or '—' }}</span>
+                {% if order.department %}
+                <br><span style="font-size:11px;color:var(--muted);font-weight:500;">{{ order.department }}</span>
+                {% endif %}
+              </td>
+              <td><strong>{{ order.name }}</strong><br><span style="font-size:11px;color:var(--muted);">{{ order.email }}</span></td>
+              <td style="max-width:200px;">
+                {% for item in order['items'] %}
+                <div style="font-size:12px;color:var(--text);">• {{ item.name }} ×{{ item.quantity }}</div>
+                {% endfor %}
+              </td>
+              <td><strong style="font-size:15px;">₹{{ "%.2f"|format(order.total_price) }}</strong></td>
+              <td><span class="status-pill {{ order.order_status.lower() }}">{{ order.order_status }}</span></td>
+              <td>
+                <div class="status-action-btns" id="actions-{{ order.id }}">
+                {% if order.order_status == 'Preparing' %}
+                  <button class="btn-sm green" onclick="ajaxUpdateStatus({{ order.id }}, 'Ready', this)">🛎️ Mark Ready</button>
+                {% elif order.order_status == 'Ready' %}
+                  <button class="btn-sm blue" onclick="ajaxUpdateStatus({{ order.id }}, 'Delivered', this)">✅ Mark Delivered</button>
+                {% else %}
+                  <span style="font-size:12px;color:var(--muted);font-weight:700;"><i class="fa-solid fa-check-double"></i> Done</span>
+                {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div style="padding:48px;text-align:center;color:var(--muted);" id="noOrdersMsg">
+          <div style="font-size:48px;margin-bottom:12px;">📋</div>
+          <p style="font-weight:700;">No orders yet — waiting for students to order!</p>
+        </div>
+        <table class="admin-table" id="ordersTable" style="display:none;">
+          <thead>
+            <tr><th>Order</th><th>Campus / Dept</th><th>Student</th><th>Items</th><th>Total</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Right Column: Live Notifications Feed -->
+    <div class="notifications-panel">
+      <div class="section-header">
+        <h2 class="section-title">
+          <i class="fa-solid fa-bell" style="color:#fc8019;"></i> Live Feed
+        </h2>
+        <span class="orders-count-badge" style="background:#fff3e0; color:#fc8019;" id="notifCountBadge">0 New</span>
+      </div>
+
+      <div class="notif-feed-container" id="notifList">
+        <div id="notifEmpty" style="text-align:center; padding:40px 10px; color:#aaa;">
+          <div style="font-size:42px; margin-bottom:10px;">🔕</div>
+          <p style="font-weight:700; font-size:13px; margin:0;">Waiting for activity…</p>
+          <p style="font-size:11px; color:#ccc; margin-top:5px;">New orders &amp; deliveries will appear here live.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TAB: Add Food -->
+<div id="tab-add-food" style="display:none;">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+    <div class="admin-table-wrap" style="padding:28px;">
+      <h3 style="font-size:17px;font-weight:800;margin-bottom:22px;color:var(--dark2);">Add New Menu Item</h3>
+      <form action="{{ url_for('admin_add_food') }}" method="POST">
+        <div class="form-group" style="margin-bottom:16px;">
+          <label class="form-label">Food Name</label>
+          <input type="text" name="name" class="form-input" placeholder="e.g. Masala Dosa" required>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div class="form-group" style="margin-bottom:16px;">
+            <label class="form-label">Category</label>
+            <select name="category" class="form-input" required>
+              <option value="Snacks">Snacks</option>
+              <option value="Meals">Meals</option>
+              <option value="Drinks">Drinks</option>
+              <option value="Desserts">Desserts</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:16px;">
+            <label class="form-label">Price (₹)</label>
+            <input type="number" step="0.01" name="price" class="form-input" placeholder="0.00" required>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label class="form-label">Image URL</label>
+          <input type="url" name="image" class="form-input" placeholder="https://images.unsplash.com/…" required>
+        </div>
+        <div class="form-group" style="margin-bottom:20px;">
+          <label class="form-label">Description</label>
+          <textarea name="description" class="form-textarea" placeholder="Brief description of the dish…" style="min-height:80px;" required></textarea>
+        </div>
+        <button type="submit" class="btn-checkout" style="margin-top:0;"><i class="fa-solid fa-plus-circle"></i> Add to Menu</button>
+      </form>
+    </div>
+    <div class="admin-table-wrap" style="padding:28px;">
+      <h3 style="font-size:17px;font-weight:800;margin-bottom:22px;color:var(--dark2);">Create Promo Coupon</h3>
+      <form action="{{ url_for('admin_add_coupon') }}" method="POST">
+        <div class="form-group" style="margin-bottom:16px;">
+          <label class="form-label">Coupon Code</label>
+          <input type="text" name="code" class="form-input" placeholder="e.g. CAMPUS30" style="text-transform:uppercase;" required>
+        </div>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label class="form-label">Discount %</label>
+          <input type="number" min="1" max="100" name="discount_percent" class="form-input" placeholder="e.g. 30" required>
+        </div>
+        <div class="form-group" style="margin-bottom:20px;">
+          <label class="form-label">Expiry Date</label>
+          <input type="date" name="expiry_date" class="form-input" required>
+        </div>
+        <button type="submit" class="btn-checkout" style="margin-top:0;background:linear-gradient(135deg,var(--brand),#f97316);"><i class="fa-solid fa-ticket"></i> Create Coupon</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- TAB: Coupons -->
+<div id="tab-coupons" style="display:none;">
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead><tr><th>Code</th><th>Discount</th><th>Expiry Date</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for c in coupons %}
+        <tr>
+          <td><strong style="color:var(--brand);letter-spacing:0.5px;">{{ c.code }}</strong></td>
+          <td><span style="font-size:15px;font-weight:800;">{{ c.discount_percent }}% OFF</span></td>
+          <td>{{ c.expiry_date }}</td>
+          <td><span class="status-pill ready">Active</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" style="text-align:center;padding:32px;color:var(--muted);">No coupons found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- TAB: Reviews -->
+<div id="tab-reviews" style="display:none;">
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead><tr><th>Date</th><th>Student</th><th>Campus / Dept</th><th>Rating</th><th style="width:40%;">Comments</th></tr></thead>
+      <tbody>
+        {% for fb in feedbacks %}
+        <tr>
+          <td style="font-size:12px;color:var(--muted);">{{ fb.created_at[:16] }}</td>
+          <td><strong>{{ fb.name }}</strong><br><span style="font-size:11px;color:var(--muted);">{{ fb.email }}</span></td>
+          <td style="font-size:13px;">
+            <strong>{{ fb.college or '—' }}</strong>
+            {% if fb.department %}
+            <br><span style="font-size:11px;color:var(--muted);">{{ fb.department }}</span>
+            {% endif %}
+          </td>
+          <td>
+            <div style="color:#f59e0b;font-size:14px;">
+              {% for i in range(fb.rating) %}★{% endfor %}{% for i in range(5-fb.rating) %}<span style="color:#ddd;">★</span>{% endfor %}
+            </div>
+          </td>
+          <td style="font-style:italic;font-size:13px;color:var(--text);">"{{ fb.feedback_text }}"</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" style="text-align:center;padding:32px;color:var(--muted);">No reviews submitted yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// ── Tab switching ──
+function showTab(name, el) {
+  ['orders','add-food','coupons','reviews'].forEach(t => {
+    document.getElementById('tab-' + t).style.display = 'none';
+  });
+  document.getElementById('tab-' + name).style.display = 'block';
+  document.querySelectorAll('.atab').forEach(a => a.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ── State ──
+let notifCount = 0;
+let latestOrderId = {{ orders[0].id if orders else 0 }};
+
+// ── Escape HTML ──
+function escHtml(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Audio Chime ──
+function playChime(type) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const notes = type === 'delivered'
+      ? [523, 659, 784, 1046]     // triumphant 4-note
+      : type === 'ready'
+        ? [659, 784, 880]         // bright 3-note
+        : [523, 659, 784];        // new order 3-note
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.type = type === 'delivered' ? 'triangle' : 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.2, ctx.currentTime + i * 0.16);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.55);
+      osc.start(ctx.currentTime + i * 0.16);
+      osc.stop(ctx.currentTime + i * 0.16 + 0.6);
+    });
+  } catch(e) {}
+}
+
+// ── Background Flash ──
+let flashTimer = null;
+function flashBackground(type) {
+  const el = document.getElementById('bgFlash');
+  el.className = 'bg-flash-overlay ' + type + ' flashing';
+  if (flashTimer) clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => {
+    el.classList.remove('flashing');
+  }, 1800);
+}
+
+// ── Floating Particles ──
+function spawnParticles(card, type) {
+  const colors = {
+    'type-new-order': ['#ff4d4d','#ff8080','#ff2222'],
+    'type-delivered':  ['#4ade80','#86efac','#22c55e'],
+    'type-ready':      ['#fbbf24','#fcd34d','#f59e0b'],
+  };
+  const palette = colors[type] || ['#ff4d4d'];
+  const wrap = document.createElement('div');
+  wrap.className = 'bubble-particles';
+  card.appendChild(wrap);
+  for (let i = 0; i < 8; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = 4 + Math.random() * 8;
+    p.style.cssText = `
+      width:${size}px; height:${size}px;
+      background: ${palette[Math.floor(Math.random()*palette.length)]};
+      left: ${10 + Math.random()*80}%;
+      bottom: 0;
+      animation-delay: ${Math.random()*2}s;
+      animation-duration: ${2 + Math.random()*2}s;
+    `;
+    wrap.appendChild(p);
+  }
+}
+
+// ── Show Bubble Notification ──
+function showBubble(type, config) {
+  const container = document.getElementById('bubbleContainer');
+  const id = 'bubble-' + Date.now();
+
+  // Build type class
+  const typeClass = type === 'new_order' ? 'type-new-order'
+                  : type === 'delivered' ? 'type-delivered'
+                  : 'type-ready';
+
+  // Icon, label, detail line
+  const iconMap     = { 'new_order':'🛍️', 'delivered':'✅', 'ready':'🛎️' };
+  const labelMap    = { 'new_order':'NEW ORDER', 'delivered':'ORDER DELIVERED', 'ready':'ORDER READY' };
+  const colEmoji    = { Engineering:'🏗️', Pharmacy:'💊', Polytechnic:'🔧' };
+  const campusEmoji = colEmoji[config.college] || '🏫';
+
+  const detailLine = type === 'new_order'
+    ? `🛒 ${escHtml(config.items)}`
+    : `Order #${config.order_id} — ${escHtml(config.college)}`;
+
+  const card = document.createElement('div');
+  card.id = id;
+  card.className = `bubble-card ${typeClass}`;
+  card.innerHTML = `
+    <div class="bubble-glow"></div>
+    <div class="bubble-header">
+      <div class="bubble-icon-ring">${iconMap[type]}</div>
+      <div class="bubble-title-block">
+        <div class="bubble-label">${labelMap[type]}</div>
+        <div class="bubble-name">${escHtml(config.student)}</div>
+      </div>
+      <button class="bubble-close" onclick="removeBubble('${id}')">✕</button>
+    </div>
+    <div class="bubble-body">
+      <div class="bubble-detail-row">
+        <span class="bubble-detail-icon">📍</span>
+        <span class="bubble-detail-text">${campusEmoji} ${escHtml(config.college)} • ${escHtml(config.department)}</span>
+      </div>
+      <div class="bubble-detail-row">
+        <span class="bubble-detail-icon">${type === 'new_order' ? '🛒' : '📦'}</span>
+        <span class="bubble-detail-text">${detailLine}</span>
+      </div>
+    </div>
+    <div class="bubble-footer">
+      <span class="bubble-campus-tag">${campusEmoji} ${escHtml(config.college)}</span>
+      <span class="bubble-amount">₹${config.total}</span>
+    </div>
+    <div class="bubble-progress"><div class="bubble-progress-fill"></div></div>
+  `;
+
+  container.prepend(card);
+  spawnParticles(card, typeClass);
+
+  // Auto-remove after 6s
+  setTimeout(() => removeBubble(id), 6500);
+}
+
+function removeBubble(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.add('removing');
+  setTimeout(() => { try { el.remove(); } catch(e){} }, 480);
+}
+
+// ── Add to Notification Panel (right column) ──
+function addToPanel(data, type) {
+  const empty = document.getElementById('notifEmpty');
+  if (empty) empty.style.display = 'none';
+
+  const colEmoji = { Engineering:'🏗️', Pharmacy:'💊', Polytechnic:'🔧' };
+  const emoji = colEmoji[data.college] || '🏫';
+
+  const typeClass  = type === 'new_order' ? 'type-new-order'
+                   : type === 'delivered' ? 'type-delivered'
+                   : 'type-ready';
+  const badgeText  = type === 'new_order' ? 'New Order'
+                   : type === 'delivered' ? 'Delivered'
+                   : 'Ready';
+  const detailText = type === 'new_order'
+    ? `🛒 ${escHtml(data.items)}`
+    : `Order #${data.order_id || ''} marked as ${badgeText}`;
+
+  const list = document.getElementById('notifList');
+  const el = document.createElement('div');
+  el.className = `notif-bubble-card ${typeClass} new`;
+  el.innerHTML = `
+    <div class="panel-card-row">
+      <span class="panel-card-badge">${badgeText}</span>
+      <span class="panel-card-time">${escHtml(data.time)}</span>
+    </div>
+    <div class="panel-card-name">🧑‍🎓 ${escHtml(data.student)}</div>
+    <div class="panel-card-detail">${detailText}</div>
+    <div class="panel-card-footer">
+      <span class="panel-campus-pill">${emoji} ${escHtml(data.college)}</span>
+      <span class="panel-amount">₹${data.total}</span>
+    </div>
+  `;
+  list.insertBefore(el, list.firstChild);
+  setTimeout(() => el.classList.remove('new'), 5000);
+}
+
+// ── Inject new order row into table ──
+function injectOrderRow(data) {
+  const tbody = document.getElementById('ordersBody');
+  const table = document.getElementById('ordersTable');
+  const noMsg = document.getElementById('noOrdersMsg');
+  if (noMsg) noMsg.style.display = 'none';
+  if (table) table.style.display = '';
+
+  const colEmoji = { Engineering:'🏗️', Pharmacy:'💊', Polytechnic:'🔧' };
+  const emoji = colEmoji[data.college] || '🏫';
+  const tr = document.createElement('tr');
+  tr.id = 'order-row-' + data.order_id;
+  tr.className = 'new-order-row';
+  tr.innerHTML = `
+    <td><strong>#${data.order_id}</strong><br><span style="font-size:11px;color:#999;">${data.time}</span></td>
+    <td>
+      <span style="font-size:13px;font-weight:700;">${emoji} ${escHtml(data.college)}</span>
+      <br><span style="font-size:11px;color:#999;">${escHtml(data.department)}</span>
+    </td>
+    <td><strong>${escHtml(data.student)}</strong></td>
+    <td style="max-width:200px;font-size:12px;">${escHtml(data.items).split(', ').map(i=>'• '+i).join('<br>')}</td>
+    <td><strong style="font-size:15px;">₹${data.total}</strong></td>
+    <td><span class="status-pill preparing">🔥 Preparing</span></td>
+    <td>
+      <div class="status-action-btns" id="actions-${data.order_id}">
+        <button class="btn-sm green" onclick="ajaxUpdateStatus(${data.order_id}, 'Ready', this)">🛎️ Mark Ready</button>
+      </div>
+    </td>
+  `;
+  tbody.insertBefore(tr, tbody.firstChild);
+  let stat = document.getElementById('statOrders');
+  if (stat) stat.textContent = parseInt(stat.textContent || '0') + 1;
+}
+
+// ── Bump badge ──
+function bumpBadge() {
+  notifCount++;
+  const badge = document.getElementById('notifCountBadge');
+  if (badge) {
+    badge.textContent = `${notifCount} New`;
+    badge.style.background = '#fc8019';
+    badge.style.color = '#fff';
+  }
+}
+
+// ── Handle ANY notification event ──
+function handleEvent(data) {
+  const type = data.type; // 'new_order' | 'order_ready' | 'order_delivered'
+  const chimeType = type === 'order_delivered' ? 'delivered'
+                  : type === 'order_ready' ? 'ready' : 'new-order';
+  const flashType = type === 'order_delivered' ? 'delivered'
+                  : type === 'order_ready' ? 'ready' : 'new-order';
+  const panelType = type === 'order_delivered' ? 'delivered'
+                  : type === 'order_ready' ? 'ready' : 'new_order';
+
+  playChime(chimeType);
+  flashBackground(flashType);
+  showBubble(panelType, data);
+  addToPanel(data, panelType);
+  bumpBadge();
+
+  if (type === 'new_order') {
+    injectOrderRow(data);
+  }
+}
+
+// ── SSE Connection ──
+function connectSSE() {
+  const es = new EventSource('/api/notifications/stream');
+  es.onopen = () => console.log('Admin SSE connected');
+  es.onmessage = e => {
+    try {
+      const data = JSON.parse(e.data);
+      if (data.type === 'new_order' && data.order_id > latestOrderId) {
+        latestOrderId = data.order_id;
+        handleEvent(data);
+      } else if (data.type === 'order_ready' || data.type === 'order_delivered') {
+        handleEvent(data);
+      }
+    } catch(err) {}
+  };
+  es.onerror = () => { es.close(); setTimeout(connectSSE, 5000); };
+}
+
+// ── Polling Fallback (for new orders only) ──
+function startPollingFallback() {
+  setInterval(() => {
+    fetch(`/api/admin/orders/latest?since=${latestOrderId}`)
+      .then(r => r.json())
+      .then(data => {
+        if (data.orders && data.orders.length > 0) {
+          data.orders.forEach(order => {
+            if (order.order_id > latestOrderId) {
+              latestOrderId = order.order_id;
+              handleEvent({ ...order, type: 'new_order' });
+            }
+          });
+        }
+      })
+      .catch(() => {});
+  }, 3000);
+}
+
+// ── AJAX: Update order status ──
+function ajaxUpdateStatus(orderId, newStatus, btn) {
+  btn.disabled = true;
+  btn.textContent = '⏳ Updating…';
+  const form = new FormData();
+  form.append('order_id', orderId);
+  form.append('status', newStatus);
+  fetch('/admin/order/status', {
+    method: 'POST', body: form,
+    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) {
+      const row = document.getElementById('order-row-' + orderId);
+      if (row) {
+        const pill = row.querySelector('.status-pill');
+        if (pill) {
+          pill.className = 'status-pill ' + newStatus.toLowerCase();
+          if (newStatus === 'Ready') pill.innerHTML = '🛎️ Ready';
+          else if (newStatus === 'Delivered') pill.innerHTML = '✅ Delivered';
+        }
+      }
+      const actionDiv = document.getElementById('actions-' + orderId);
+      if (actionDiv) {
+        if (newStatus === 'Ready') {
+          actionDiv.innerHTML = `<button class="btn-sm blue" onclick="ajaxUpdateStatus(${orderId}, 'Delivered', this)">✅ Mark Delivered</button>`;
+        } else {
+          actionDiv.innerHTML = `<span style="font-size:12px;color:var(--muted);font-weight:700;"><i class="fa-solid fa-check-double"></i> Done</span>`;
+        }
+      }
+    }
+  })
+  .catch(() => { btn.disabled = false; btn.textContent = 'Retry'; });
+}
+
+// ── Filter Orders Table ──
+function filterOrders(filter, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#ordersBody tr').forEach(row => {
+    if (filter === 'all') { row.style.display = ''; return; }
+    const pill = row.querySelector('.status-pill');
+    if (!pill) { row.style.display = ''; return; }
+    const status = pill.className.replace('status-pill','').trim();
+    const match = (filter === 'completed')
+      ? (status === 'completed' || status === 'delivered')
+      : status === filter;
+    row.style.display = match ? '' : 'none';
+  });
+}
+
+// ── Init ──
+connectSSE();
+startPollingFallback();
+</script>
+{% endblock %}
